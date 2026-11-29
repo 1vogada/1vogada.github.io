@@ -308,7 +308,11 @@ export const TUNE = {
   tilt: { DEG: 7, BAND_PX: 26, ROLL: 60 },
   cards: { REGROW_MS: 700, CRUSH_DY: -70 },   // torn-out grid cards regrow (ms, wall time); the crushed card's last scream, px above the fist
   crazy: { TITLE_MS: 180 },
-  away: { BACK_MS: 1600 },   // "there you are" stays in the tab title this long after you come back (page/away.js)
+  // the tab title while you are on another tab (page/away.js): "there you are" stays BACK_MS after you come back; the title is
+  // looked at every BEAT_MS (wall time, with a worker bell so a hidden tab keeps the beat) and changes once a line has had
+  // TIMING.ms(line, TIMING.floor.title); TIERS_MS: how long you have been gone before it calls, gets bored, teases, despairs;
+  // every CALL_EVERY-th line after the first tier it calls you back again
+  away: { BACK_MS: 1600, BEAT_MS: 1000, TIERS_MS: [0, 25000, 90000, 240000], CALL_EVERY: 5 },
   toast: { FALL_MS: 900 },   // the toast you clicked five times falls off the screen this fast
   bread: {   // toast for the hand: the knocked-off toast lands on the page as a slice of bread (page/bread.js)
     W: 132, H: 116,          // px, the slice
@@ -473,7 +477,7 @@ export const TUNE = {
 export const TIMING = {
   read: { base: 600, perChar: 65, cjk: 220, min: 1300, max: 3500 },
   floor: { rip: 1900, eat: 1600, help: 2400, hide: 1900, btn: 2600, hand: 1500, toast: 2400,
-           flip: 4000, rematch: 4000, meet: 2200, devour: 1900, yourpick: 4000, callit: 3500, ask: 4000, waiting: 2600 },
+           flip: 4000, rematch: 4000, meet: 2200, devour: 1900, yourpick: 4000, callit: 3500, ask: 4000, waiting: 2600, title: 2600 },
   gap: { show: 600, after: 500, card: 1400, katana: 2000, scream: 2000, hand: 2000, handIdle: 2400, handLate: 1200, sev: 2200, sevForce: 900, notme: 2600, raid: 1300, raidAsk: 2900 },
   react: { min: 700, spread: 2100, calm: 0.65, flinch: 1500 },
   wait: {

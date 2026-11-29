@@ -42,8 +42,21 @@ function browserEnv() {
     raf: (f) => (g.requestAnimationFrame ? g.requestAnimationFrame(f) : g.setTimeout(() => f(g.performance.now()), 16)),
     caf: (h) => (g.cancelAnimationFrame ? g.cancelAnimationFrame(h) : g.clearTimeout(h)),
     hidden: () => !!(g.document && g.document.hidden),
+    // a dedicated worker that posts every ms: a hidden page's own timers are clamped (1 s, and after 5 min hidden Chrome wakes
+    // them once a minute), a worker's are not, and its messages reach the hidden page. null where workers are missing or refused
+    bell(ms, f) {
+      if (!g.Worker || !g.Blob || !g.URL || !g.URL.createObjectURL) return null;
+      try {
+        bellUrl = bellUrl || g.URL.createObjectURL(new g.Blob(['onmessage=(e)=>{setInterval(()=>postMessage(0),e.data)}'], { type: 'text/javascript' }));
+        const w = new g.Worker(bellUrl);
+        w.onmessage = () => f(); w.onerror = () => w.terminate();
+        w.postMessage(ms);
+        return () => w.terminate();
+      } catch (e) { return null; }
+    },
   };
 }
+let bellUrl = null;   // one blob URL for every bell (never revoked: a worker may still be loading from it)
 
 export function createClock(envIn, { bus = defaultBus, DT = TUNE.physics.DT, MAX_FRAME = TUNE.physics.MAX_FRAME_MS } = {}) {
   let envCache = envIn || null;
@@ -85,6 +98,12 @@ export function createClock(envIn, { bus = defaultBus, DT = TUNE.physics.DT, MAX
   const real = {
     after(ms, fn) { const h = env().setTimeout(fn, ms); return () => env().clearTimeout(h); },
     every(ms, fn) { const h = env().setInterval(fn, ms); return () => env().clearInterval(h); },
+    // every(), plus a worker bell on the same beat (bell: false leaves it out, as tests do: it runs on real time), for things
+    // that must keep going in a hidden tab. fn can run twice in a beat or late: make it read wall() and be idempotent
+    steady(ms, fn, { bell = true } = {}) {
+      const h = env().setInterval(fn, ms), b = bell && env().bell ? env().bell(ms, fn) : null;
+      return () => { env().clearInterval(h); if (b) b(); };
+    },
     sleep: (ms) => new Promise((res) => env().setTimeout(res, ms)),
   };
 
