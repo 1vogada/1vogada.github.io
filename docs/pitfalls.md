@@ -30,6 +30,7 @@ to change (item 12). In a scenario, `s.rand(0.3)` or `{ rand: 0.3 }` pins `Math.
 |---|---|---|
 | game | `clock.now()`, `clock.after/every/sleep/cooldown`, `clock.scope(name)` | no: frozen, resumes where it was |
 | wall | `clock.real.after/every/sleep`, `clock.scope(name, { wall: true })`, every scene (`scenes/scene.js`), `clock.wall()` (= `performance.now()`) | yes (throttled) |
+| wall, kept up | `clock.real.steady(ms, fn)`: `real.every` plus a worker bell on the same beat (the tab title while you are away, `page/away.js`) | yes, not clamped: a hidden tab's own timers are (1 s; Chrome wakes them once a minute after 5 min hidden), a worker's are not. `fn` may run twice or late: read `clock.wall()`, be idempotent. Pass `{ bell: !flags().test }` (a worker runs on real time, not the test's clock) |
 | own | the phrasebook raid's `r.now`; a speaker with `life: () => number` | its owner decides |
 
 The frame loop does not simulate time away: after a hidden tab it restarts from the current frame. Legacy code that used a bare

@@ -1,0 +1,18 @@
+{
+ "scenario": "page / away from the tab the hand keeps talking in the title, gets bored, teases, despairs; back, the page gets its title back",
+ "seed": 1,
+ "bubbles": [],
+ "states": [
+  {
+   "doc": 1,
+   "t": 100,
+   "claw": null,
+   "sev": "",
+   "pb": "closed",
+   "kat": "hidden",
+   "shelf": false,
+   "grab": null,
+   "objs": {}
+  }
+ ]
+}

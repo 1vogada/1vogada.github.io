@@ -366,3 +366,47 @@ scenario(G, 'an old hand walks over and bows to the ghost in the kiri flood', { 
   assert.ok(await s.said('sev.ghost'), 'it bows and says a few words');
   assert.ok(await s.said('ghost.bowed'), 'the ghost bows back');
 });
+
+scenario(G, 'away from the tab the hand keeps talking in the title, gets bored, teases, despairs; back, the page gets its title back', { legacy: false }, async (s) => {
+  const st = () => s.eval(() => window.__away.state());
+  const inList = (key) => s.eval((k) => window.__kiri.lines.list(k).includes(document.title), key);
+  const icon = () => s.eval(() => document.querySelector('link[rel="icon"]').href);
+  const home = await s.eval(() => document.title), icon0 = await icon();
+  await s.eval(() => window.__setHidden(true));
+  let a = await st();
+  assert.deepEqual([a.away, a.beating, a.tier, a.home], [true, true, 0, home], 'hidden: away, one beat, calling you');
+  assert.ok(await inList('page.away'), `the first line is set at once (${a.title})`);
+  assert.notEqual(await icon(), icon0, 'the icon is the hand');
+  // it keeps talking, a line every few seconds, never two in one beat
+  const seen = [a.title];
+  for (let i = 0; i < 14; i++) { await s.run(1000, 100); const t = (await st()).title; if (t !== seen[seen.length - 1]) seen.push(t); }
+  assert.ok(seen.length >= 4 && seen.length <= 7, `about one line per 2.6-3.5 s over 14 s (${seen.join(' | ')})`);
+  // hidden again while hidden (a second visibilitychange): still one beat, nothing restarts
+  const said = (await st()).said;
+  await s.eval(() => window.__setHidden(true));
+  assert.equal((await st()).said, said, 'a second hide changes nothing');
+  // the longer you are gone, the more it changes its tune
+  for (const [ms, tier, key] of [[30000, 1, 'page.awayBored'], [70000, 2, 'page.awayTease'], [200000, 3, 'page.awayLong']]) {
+    await s.eval((m) => window.__away.skip(m), ms);
+    a = await st();
+    assert.equal(a.tier, tier, `tier ${tier}`);
+    assert.ok(await inList(key) || await inList('page.away'), `${key} (or calling again): ${a.title}`);
+  }
+  // back: "there you are", the icon at once, then the page's own title; the beat has stopped
+  await s.eval(() => window.__setHidden(false));
+  assert.ok(await inList('page.back'), `welcome back (${await s.eval(() => document.title)})`);
+  assert.equal(await icon(), icon0, 'the icon is back at once');
+  a = await st(); assert.deepEqual([a.away, a.beating], [false, false]);
+  await s.run(1700, 100);
+  assert.equal(await s.eval(() => document.title), home, 'the page title is back');
+  await s.run(5000, 500);
+  assert.equal(await s.eval(() => document.title), home, 'and stays: nothing is still talking');
+  // away and back again inside "there you are": the page's own title is still the one that comes back
+  await s.eval(() => window.__setHidden(true)); await s.run(500, 100);
+  await s.eval(() => window.__setHidden(false)); await s.run(300, 100);
+  await s.eval(() => window.__setHidden(true));
+  assert.equal((await st()).home, home, 'not "welcome back"');
+  await s.run(500, 100);
+  await s.eval(() => window.__setHidden(false)); await s.run(1700, 100);
+  assert.equal(await s.eval(() => document.title), home);
+});

@@ -36,11 +36,44 @@ defineLines('fortune.slip', [
 defineLines('toast.fog', ['霧が出た · Мъгла падна · The fog rolls in'], { who: 'toast', lang: 'ja' });
 
 // ---- easter eggs ----
-// the tab title while you are on another tab, and the moment you come back (page/away.js; picked in turn, no random draw)
-defineLines('page.away', ['come back…', 'where did you go?', 'psst. come back', 'the hand misses you', 'come back… 手'], {
-  who: 'page', lang: ['en', 'en', 'en', 'en', 'ja'], gloss: { 'come back… 手': 'come back… (手 = hand)' },
+// the tab title while you are on another tab: the hand keeps talking to you up there (page/away.js; each list is taken in turn,
+// no random draw). It starts by calling you back (page.away), gets bored after TUNE.away.TIERS_MS[1], starts messing with your
+// page after [2], and after [3] it is just dramatic. Every TUNE.away.CALL_EVERY-th line it calls you back again.
+defineLines('page.away', ['come back…', 'where did you go?', 'psst. come back', 'the hand misses you', 'come back… 手',
+  'hey. HEY.', 'psst. over here', 'you left the tab open, so…', 'I can see you not looking', 'come baaack',
+  'hello? anyone?', 'I am still here', 'you forgot me', 'tap tap tap on the glass', 'knock knock', 'are you coming back?',
+  'върни се', '戻ってきて',
+], {
+  who: 'page', lang: ['en', 'en', 'en', 'en', 'ja', 'en', 'en', 'en', 'en', 'en', 'en', 'en', 'en', 'en', 'en', 'en', 'bg', 'ja'],
+  gloss: { 'come back… 手': 'come back… (手 = hand)', 'върни се': 'come back', '戻ってきて': 'come back' },
 });
-defineLines('page.back', ['oh, there you are', 'welcome back', 'oh. hi.'], { who: 'page', lang: 'en' });
+defineLines('page.awayBored', ['I am bored', 'it is so quiet in here', 'the cards are staring at me', 'counting my fingers. five.',
+  'still five', 'drumming my fingers…', 'tap. tap. tap.', 'it is dark when you are gone', 'the fog is getting thicker',
+  'is that other tab nicer than me?', 'what has it got that I have not', 'I could wave. nobody would see', 'I am doing finger stretches',
+  'talking to the katana. it does not talk back', 'the coin will not play with me', 'humming a little song', 'hmm hmm hmmm',
+  'скучно ми е', '退屈だ',
+], {
+  who: 'page', lang: [...Array(17).fill('en'), 'bg', 'ja'], gloss: { 'скучно ми е': 'I am bored', '退屈だ': 'so bored' },
+});
+defineLines('page.awayTease', ['I am touching your cards', 'just moving one card. a little.', 'this card looks tasty', 'nibbling a corner. only one.',
+  'nobody will notice one bite', 'reorganising your projects', 'I put the katana somewhere', 'do not check the shelf',
+  'you will not find the coin', 'something might be missing later', 'I am writing in my diary about you', 'licking the search box',
+  'trying on the fog', 'renaming everything to "hand"', 'I pressed a button. which one? hmm', 'the cards say hi. they are nervous',
+  'one card is gone. maybe', 'my nails are tapping your screen', 'ще изям една карта', 'カードをかじってる',
+], {
+  who: 'page', lang: [...Array(18).fill('en'), 'bg', 'ja'],
+  gloss: { 'ще изям една карта': 'I am going to eat a card', 'カードをかじってる': 'I am gnawing on a card' },
+});
+defineLines('page.awayLong', ['fine. I do not need you', 'I need you', 'I wrote you a poem. it is about abandonment', 'the cards and I have a club now',
+  'you are not invited to the club', 'still here. still waiting.', 'I have counted every pixel', 'I am going to sleep. zzz',
+  'zzz… what? no. awake', 'is this how it ends', 'dramatic sigh', 'I will just lie here then', 'tell my fingers I loved them',
+  'my nails grew while you were gone', 'it has been forever', 'I am a hand with nobody to hold', 'remember me?',
+  'self-esteem: low', 'I forgive you. come back.', 'I said I forgive you.', 'забрави ли ме?', 'ずっと待ってる',
+], {
+  who: 'page', lang: [...Array(20).fill('en'), 'bg', 'ja'],
+  gloss: { 'забрави ли ме?': 'did you forget me?', 'ずっと待ってる': 'I am always waiting' },
+});
+defineLines('page.back', ['oh, there you are', 'welcome back', 'oh. hi.', 'finally', 'I did not touch anything', 'there you are!', 'you came back!'], { who: 'page', lang: 'en' });
 // click a toast: it answers, in turn; the fifth click knocks it off the screen (page/toast.js)
 defineLines('page.toastPoke', ['stop poking me', 'I am just a message', 'I said stop.', 'fine. FINE.'], { who: 'toast', lang: 'en' });
 defineLines('page.toastFall', ['aaaa—'], { who: 'toast', lang: 'en' });
