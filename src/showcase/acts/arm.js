@@ -375,8 +375,8 @@ export const PART = {
         const t = document.getElementById('toast'), tb = t.getBoundingClientRect();
         await r.glide(tb.left + tb.width / 2, tb.top + tb.height / 2, 40);
         if (!t.classList.contains('show')) bus.emit('ui.toast', { msg: line('toast.ripped') });   // (it went while the ghost got there)
-        for (let k = 0; k < 7 && !app.bread.current(); k++) { await r.click(t); await r.wait(220); }
-        const b = await r.until(() => app.bread.current(), 3000); if (!b) throw new Error('no toast fell');
+        for (let k = 0; k < 7 && ![...world.bodies].find((q) => q.kind === 'toast'); k++) { await r.click(t); await r.wait(220); }
+        const b = await r.until(() => [...world.bodies].find((q) => q.kind === 'toast'), 3000); if (!b) throw new Error('no toast fell');
         await r.until(() => !b.body.isAwake() || b.body.getLinearVelocity().length() < 0.3, 5000);
         await r.wait(300);
         await pick(r, b);

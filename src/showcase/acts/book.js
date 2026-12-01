@@ -19,7 +19,7 @@ async function openBook(r, app, calm) {
   r.after(() => { if (app.phrasebook.isOpen()) app.phrasebook.close(); const s = getSelection(); if (s) s.removeAllRanges(); });
   await r.click('#phrasebook');
   if (!(await r.until(() => app.phrasebook.isOpen() && pb() && !pb().hidden && pb().querySelector('.pb-chip'), 5000))) throw new Error('the book did not open');
-  if (calm) app.raid.stop();   // its five seconds in the book are not counted
+  if (calm) app.raid.raidStop();   // its five seconds in the book are not counted
   await r.wait(500);
 }
 /** the hand comes in to raid the open book. real: wait the five seconds a visitor waits; else it is let in at once */

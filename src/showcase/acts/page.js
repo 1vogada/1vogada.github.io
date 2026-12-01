@@ -246,7 +246,7 @@ export const PART = {
         await r.until(() => t.classList.contains('show'), 2000);
         await r.wait(500);
         for (let k = 0; k < 5; k++) { await r.click(t); await r.wait(k < 4 ? 350 : 100); }
-        const o = await r.until(() => bread.current(), 3000);
+        const o = await r.until(() => [...world.bodies].find((q) => q.kind === 'toast'), 3000);
         if (!o) throw new Error('no slice of bread');
         await r.wait(600);
         const at = await grab(r, o);
