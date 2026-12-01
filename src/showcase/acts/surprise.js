@@ -6,6 +6,8 @@
 //  - the coin game's random turns (which swat, who picks, how the coin lands) are drawn straight from Math.random in
 //    scenes/coin.js. An act fixes the next few of those draws (plan(), below) and leaves every other draw alone.
 import { bus } from '../../core/bus.js';
+import { world, S } from '../../world/world.js';
+import { drop as dropCoin } from '../../page/coinbody.js';
 
 const $ = (id) => document.getElementById(id);
 const slipOpen = () => { const o = $('omikuji'); return !!o && !o.hidden; };
@@ -70,6 +72,22 @@ async function toCoin(r) {
 }
 /** the ghost calls it */
 async function call(r, side) { await r.click(btn(side === 'heads' ? 1 : 2)); }
+
+// ---- keep the coin (page/coinbody.js): the coin left over from a game, dropped straight onto the page for these acts ----
+const coinBody = () => [...world.bodies].find((q) => q.kind === 'coin') || null;
+const coinStill = () => { const o = coinBody(); return !!o && o.body.getLinearVelocity().length() < 0.3 && !world.grab; };
+/** the hand awake and lurking at the edge (as after your first rip), the coin dropped at viewport x, y */
+async function coinOut(r, app, x, y, side = 'heads') {
+  await r.awake(); app.hand.set('lurk');
+  const o = await dropCoin(x + scrollX, y + scrollY, side); if (!o) throw new Error('no coin');
+  await r.until(coinStill, 6000);
+  return o;
+}
+/** the ghost picks the coin up where it lies */
+async function pickCoin(r) {
+  let [x, y] = r.at(coinBody());
+  if (y < 90 || y > innerHeight - 60) { await r.scrollTo(y + scrollY - innerHeight * 0.6); [x, y] = r.at(coinBody()); }
+  await r.glide(x, y); await r.down(); if (!(await r.until(() => world.grab && world.grab.o.kind === 'coin', 1000))) throw new Error('the ghost missed the coin'); return [x, y]; }
 
 export const PART = {
   id: 'surprise', title: 'Surprise me',
@@ -257,5 +275,58 @@ export const PART = {
         await r.until(() => !app.scene.current(), 14000);
         await r.wait(800);
       } },
+    { id: 'surprise-coin-bite', title: 'Keep the coin: the hand bites it. "fake."',
+      how: 'After a coin game the coin stays on the page: throw it at the hand. It bites it like gold, says "fake." and flicks it back; again and it is "still fake."',
+      shortcut: 'The stage drops the coin on the page for you (really it is the one left from a coin game in Surprise me).',
+      async play(r, app) {
+        await r.toBottom();
+        await coinOut(r, app, 620, 300, 'tails');   // (clear of the stage's bar at the bottom left)
+        for (let n = 0; n < 2; n++) {
+          await r.until(coinStill, 6000);
+          const p = await pickCoin(r), ty = Math.min(innerHeight - 200, 420);
+          await r.line(p[0], p[1], 560, ty, 20);
+          await r.wait(400);
+          await r.throwTo([560, ty], [650, ty], { n: 5 });
+          if (!(await r.until(() => app.hand.brain().is('bite'), 2500, 16))) throw new Error('it did not bite the coin');
+          await r.until(() => app.hand.brain().is('lurk'), 6000, 16);
+          await r.wait(900);
+        }
+      }, tail: 2000 },
+    { id: 'surprise-coin-shelf', title: 'Coins beat cards on the shelf',
+      how: 'Put the coin on the shelf (type tana) next to a card: the hand reaches for the coin, not the card, and the card is relieved.',
+      shortcut: 'The coin and the card are set on the shelf for you, and the shelf comes out just under the banner.',
+      async play(r, app) {
+        await r.awake(); app.hand.set('lurk');
+        const orig = Math.random; Math.random = () => 0; r.after(() => { if (Math.random !== orig) Math.random = orig; });
+        app.shelf.toggle();
+        const sh = await r.until(() => app.shelf.state(), 3000); Math.random = orig;
+        if (!sh) throw new Error('no shelf');
+        await r.scrollTo(sh.y - 330);
+        const o = await r.loose(0);
+        o.body.setTransform({ x: (sh.x0 + Math.min(sh.w, o.w) / 2 + 20) / S, y: (sh.y - o.h / 2 - 4) / S }, 0); o.body.setLinearVelocity({ x: 0, y: 0 }); o.body.setAwake(true);
+        await r.wait(900);
+        await dropCoin(sh.x0 + 40, sh.y - 60, 'heads');
+        if (!(await r.until(() => app.hand.brain().is('reach'), 10000))) throw new Error('the hand did not reach for the shelf');
+        await r.until(() => app.hand.brain().is('bite'), 16000);
+        await r.until(() => app.hand.brain().is('lurk'), 6000);
+        await r.wait(800);
+        r.after(() => { if (app.shelf.state()) app.shelf.toggle(); });
+      }, tail: 1500 },
+    { id: 'surprise-coin-pay', title: 'The coin pays for a card',
+      how: 'Drop the coin into the empty slot a card was ripped out of: the card grows back, paid for, and the hand saw that.',
+      shortcut: 'The card comes out without tugging, and the coin is dropped on the page for you.',
+      async play(r, app) {
+        await r.toGrid(120);
+        await r.loose(1);
+        const slotEl = document.querySelector('#grid .card.held'); if (!slotEl) throw new Error('no empty slot');
+        const b = slotEl.getBoundingClientRect();
+        await coinOut(r, app, b.left + b.width / 2, Math.max(140, b.top - 40), 'heads');
+        const p = await pickCoin(r);
+        const b2 = slotEl.getBoundingClientRect();
+        await r.line(p[0], p[1], b2.left + b2.width / 2, b2.top + b2.height / 2, 30);
+        await r.wait(300); await r.up();
+        if (!(await r.until(() => !slotEl.classList.contains('held'), 3000))) throw new Error('the slot did not take the coin');
+        await r.wait(4000);
+      }, tail: 1500 },
   ],
 };

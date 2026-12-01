@@ -29,7 +29,7 @@ export function rig(app) {
   const g = ghost();
   const live = () => { if (dead) throw STOP; };
   const show = () => { g.style.transform = `translate(${x - 4}px, ${y - 2}px)`; g.classList.add('on'); g.classList.toggle('down', down); };
-  const target = () => { g.style.visibility = 'hidden'; const t = document.elementFromPoint(Math.max(0, Math.min(innerWidth - 1, x)), Math.max(0, Math.min(innerHeight - 1, y))) || document.body; g.style.visibility = ''; return t; };
+  const target = () => { const bar = document.querySelector('.sc-bar'); if (bar) bar.style.visibility = 'hidden'; g.style.visibility = 'hidden'; const t = document.elementFromPoint(Math.max(0, Math.min(innerWidth - 1, x)), Math.max(0, Math.min(innerHeight - 1, y))) || document.body; g.style.visibility = ''; if (bar) bar.style.visibility = ''; return t; };   // the stage's own bar is not in the ghost's way
   const pe = (type, el, extra) => (el || target()).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: ID, pointerType: 'mouse', isPrimary: false, clientX: x, clientY: y, button: 0, buttons: down ? 1 : 0, ...extra }));
 
   const r = {

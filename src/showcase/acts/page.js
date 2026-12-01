@@ -16,6 +16,7 @@ import * as ghost from '../../page/ghost.js';
 import * as uprising from '../../page/uprising.js';
 import * as bread from '../../page/bread.js';
 import { show as toast } from '../../page/toast.js';
+import { skip as awaySkip } from '../../page/away.js';
 
 const $ = (s) => document.querySelector(s);
 const vw = () => document.documentElement.clientWidth;
@@ -424,9 +425,9 @@ export const PART = {
         bus.emit('hand.truce', {});
         await r.wait(3500);
       } },
-    { id: 'page-away', title: 'Leave the tab: it begs you to come back',
-      how: 'Switch to another tab: the tab title begs you to come back and the icon turns into the hand; come back and it says "there you are".',
-      shortcut: 'The stage pretends the tab is hidden for four seconds. Watch the tab title.',
+    { id: 'page-away', title: 'Leave the tab: the hand talks to you in the tab title',
+      how: 'Switch to another tab: the icon turns into the hand and the tab title talks to you, a line every few seconds; it gets bored, then messes with your page, then despairs. Come back and it says "there you are".',
+      shortcut: 'The stage pretends the tab is hidden for about 20 s and skips the minutes between moods. Watch the tab title.',
       async play(r) {
         const ov = (v) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'hidden' : 'visible') }); document.dispatchEvent(new Event('visibilitychange')); };
         const restore = () => { if (Object.getOwnPropertyDescriptor(document, 'hidden')) { delete document.hidden; delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); } };
@@ -435,7 +436,10 @@ export const PART = {
         const titles = [document.title];
         ov(true);
         titles.push(document.title);
-        await r.wait(4000);
+        await r.wait(6500);                          // it calls you back, a line every few seconds
+        for (const ms of [30000, 40000, 130000]) {   // bored, then it messes with your page, then it despairs
+          awaySkip(ms); await r.wait(4000);
+        }
         restore();
         await r.until(() => document.title !== titles[1], 1000);
         await r.wait(2200);
