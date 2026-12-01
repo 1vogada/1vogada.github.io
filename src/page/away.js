@@ -61,12 +61,15 @@ function back() {
   backTimer = real.after(A.BACK_MS, () => { backTimer = null; if (!saved && !isCrazy()) document.title = was.title; });
 }
 
+/** as if you had left ms earlier: the next tier at once (the test hook, the stage) */
+export function skip(ms) { left -= ms; nextAt -= ms; talk(); }
+
 export function install(app) {
   document.addEventListener('visibilitychange', () => (document.hidden ? away() : back()));
   // back from the back/forward cache, or a phone thawing the page: make sure we are not still "away"
   window.addEventListener('pageshow', () => { if (!document.hidden) back(); });
   hook('__away', {
     state: () => ({ away: !!saved, beating: !!beat, tier: saved ? tier() : null, said, title: document.title, home: saved ? saved.title : home }),
-    skip(ms) { left -= ms; nextAt -= ms; talk(); },
+    skip,
   });
 }

@@ -74,6 +74,8 @@ export function keep(el, side) {
 }
 
 /** the coin on the page, or null */
+/** drop a coin at page px x, y (side 'heads' | 'tails' | null); resolves to the body, or null without physics (the test hook, the stage) */
+export const drop = (x, y, side = 'heads') => (isCrazy() ? Promise.resolve(null) : load().then(() => { init(); return spawn(x, y, side === 'heads' ? 'H' : side === 'tails' ? 'T' : '?', 1); }));
 export const current = () => (coin && world.bodies.has(coin) ? coin : null);
 
 // ---- spending it: let go on an empty slot ----
@@ -129,7 +131,7 @@ export function install(app) {
   addEventListener('scroll', () => { if (ledge.scroll()) clock.wake(); }, { passive: true });
   hook('__coin', {
     /** drop a coin at page px x, y (side 'heads' | 'tails' | null); resolves to the body, or null without physics */
-    drop: (x, y, side = 'heads') => (isCrazy() ? Promise.resolve(null) : load().then(() => { init(); return spawn(x, y, side === 'heads' ? 'H' : side === 'tails' ? 'T' : '?', 1); })),
+    drop,
     current,
   });
 }
