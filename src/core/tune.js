@@ -114,7 +114,7 @@ export const TUNE = {
     JOINT_HZ: 30,
     SEVER_PX: [13, 16], SEVER_STEP: 8,
     CATCH_CHANCE_CRUSH: 0.3, REACH_CHANCE_CRUSH: 0.4, SNATCH_CHANCE: 0.5, SNATCH_AGAIN: 0.6, TOSS_HARD: 0.3,
-    ZONES: { maxW: 1080, gutter: 16, col: 306, narrow: 0.4, grabMin: 220, grabFrac: 0.4,
+    ZONES: { maxW: 1080, gutter: 16, col: 306,
       cardMaxFrac: 0.45, teaseCards: 2, teaseMaxFrac: 0.6 },   // the tease zone is teaseCards cards wide (so it starts left of the catch zone, past the GitHub link), never more than teaseMaxFrac of vw   // Ivo 2026-11-25: tease and catch zones are each one card wide from the right edge (never more than this share of vw: on a phone a card is the whole screen)
     NEAR: [190, 0.28],                // a held card this close to the right edge (px, or this share of vw if less) gets lunged at and pulled
     SNATCH_REACH: [440, 0.36],        // it only snatches a card this close to the right edge (px, or share of vw); further away it just sulks
@@ -308,7 +308,11 @@ export const TUNE = {
   tilt: { DEG: 7, BAND_PX: 26, ROLL: 60 },
   cards: { REGROW_MS: 700, CRUSH_DY: -70 },   // torn-out grid cards regrow (ms, wall time); the crushed card's last scream, px above the fist
   crazy: { TITLE_MS: 180 },
-  away: { BACK_MS: 1600 },   // "there you are" stays in the tab title this long after you come back (page/away.js)
+  // the tab title while you are on another tab (page/away.js): "there you are" stays BACK_MS after you come back; the title is
+  // looked at every BEAT_MS (wall time, with a worker bell so a hidden tab keeps the beat) and changes once a line has had
+  // TIMING.ms(line, TIMING.floor.title); TIERS_MS: how long you have been gone before it calls, gets bored, teases, despairs;
+  // every CALL_EVERY-th line after the first tier it calls you back again
+  away: { BACK_MS: 1600, BEAT_MS: 1000, TIERS_MS: [0, 25000, 90000, 240000], CALL_EVERY: 5 },
   toast: { FALL_MS: 900 },   // the toast you clicked five times falls off the screen this fast
   bread: {   // toast for the hand: the knocked-off toast lands on the page as a slice of bread (page/bread.js)
     W: 132, H: 116,          // px, the slice
@@ -438,7 +442,7 @@ export const TUNE = {
   // The film keeps rolling LINGER_MS (wall time) after the pointer leaves the year (back on the year: it holds); then a last title
   // card (page.filmEnd) and END_MS later the colour comes back (page/eggs.js)
   film: { FPS: 12, LINGER_MS: 30000, END_MS: 1800 },
-  fogSlash: { SLIT_W: 2.5, HALO_W: 9, HALO_A: 0.35, SLIT_SPEED: 40, SLASH_SPEED: 500, TANA_PAD: 12, ACROSS: 0.7, SPLIT_PX: 7, SPLIT_MS: 1800, COOL_MS: 1500 },  // left unattended (chain away-thief): the tab hidden at least AWAY_MS (wall time) after a card was ripped, and you come back to
+  // left unattended (chain away-thief): the tab hidden at least AWAY_MS (wall time) after a card was ripped, and you come back to
   // the hand at the edge chewing one of the grid cards (actors/hand/behaviours/chew.js). Its wrist OUT_PX in from the right edge
   // at Y of the window's height, the card sticking IN_PX into its fist; PRE bites already gone, one more every BITE_S, BITE_PX
   // each (top and bottom edge in turn, from CLEAR_PX left of its fingers on); after CHEW_S it pulls back off the edge and swallows it (to the basement). Pull the card PULL_PX beyond where you took hold and it
@@ -456,6 +460,16 @@ export const TUNE = {
     SLIP_SPEED: 520, DAMP: 2.2, WAVE_S: 2.2, WIPES: 4, REST_COVER: 0.3, COVER_MS: 500, BOW_S: 2.6,
     ROAM_SPEED: 260, TAPS: 5, TAP_S: 0.7, TAP_GAP_S: 0.9, CALL_MS: 1000, HOVER_DY: 90, SPOT_PX: 130, DIP_S: 2.2, ATTEND_S: 14, WHISPER_DY: -70,
     SHIVER_MS: 650, SHIVER_PX: 3 },
+  // keep the coin (page/coinbody.js, hand behaviours/bite.js): after the coin game the coin drops onto the page as a D px body (kind
+  // 'coin', a SIDES-gon so it does not roll for ever), popping off at POP m/s with SPIN rad/s, and lands on the screen you are looking
+  // at (a ledge only the coin collides with, LEDGE_BIT, until you pick it up or scroll LEDGE_SCROLL_PX). Caught by the hand (thrown at
+  // it, or taken off the shelf), it is pulled to HOLD_PX from the right edge at RATE, bitten at BITE_S for BITE_LEN s ("fake." at
+  // FAKE_S) and flicked back at FLICK m/s (FLICK_SPIN rad/s) at FLICK_S; then the hand leaves coins alone for COOL_MS. Let go slower
+  // than MAX_SPEED m/s over an empty grid slot (the pointer or the coin's middle), it pays for that card: it shrinks into the slot
+  // in SPENT_MS. MARK_PX: the tooth mark the bite leaves
+  coinKeep: { D: 38, SIDES: 10, DENSITY: 2.2, DAMPING: 0.15, POP: [1.6, -5], SPIN: 7, LEDGE_BIT: 0x4000, LEDGE_SCROLL_PX: 40,
+    HOLD_PX: 120, RATE: 7, BITE_S: 0.8, BITE_LEN: 0.22, FAKE_S: 1.15, FLICK_S: 2.2, FLICK: [-12, -7], FLICK_SPIN: 16, COOL_MS: 3000,
+    MAX_SPEED: 9, SPENT_MS: 380, MARK_PX: 11 },
 };
 
 // ---- timing: how long every speech bubble stays up, how long anyone waits before speaking again, and how long you get to answer ----
@@ -463,7 +477,7 @@ export const TUNE = {
 export const TIMING = {
   read: { base: 600, perChar: 65, cjk: 220, min: 1300, max: 3500 },
   floor: { rip: 1900, eat: 1600, help: 2400, hide: 1900, btn: 2600, hand: 1500, toast: 2400,
-           flip: 4000, rematch: 4000, meet: 2200, devour: 1900, yourpick: 4000, callit: 3500, ask: 4000, waiting: 2600 },
+           flip: 4000, rematch: 4000, meet: 2200, devour: 1900, yourpick: 4000, callit: 3500, ask: 4000, waiting: 2600, title: 2600 },
   gap: { show: 600, after: 500, card: 1400, katana: 2000, scream: 2000, hand: 2000, handIdle: 2400, handLate: 1200, sev: 2200, sevForce: 900, notme: 2600, raid: 1300, raidAsk: 2900 },
   react: { min: 700, spread: 2100, calm: 0.65, flinch: 1500 },
   wait: {

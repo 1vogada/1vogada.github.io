@@ -30,6 +30,7 @@ to change (item 12). In a scenario, `s.rand(0.3)` or `{ rand: 0.3 }` pins `Math.
 |---|---|---|
 | game | `clock.now()`, `clock.after/every/sleep/cooldown`, `clock.scope(name)` | no: frozen, resumes where it was |
 | wall | `clock.real.after/every/sleep`, `clock.scope(name, { wall: true })`, every scene (`scenes/scene.js`), `clock.wall()` (= `performance.now()`) | yes (throttled) |
+| wall, kept up | `clock.real.steady(ms, fn)`: `real.every` plus a worker bell on the same beat (the tab title while you are away, `page/away.js`) | yes, not clamped: a hidden tab's own timers are (1 s; Chrome wakes them once a minute after 5 min hidden), a worker's are not. `fn` may run twice or late: read `clock.wall()`, be idempotent. Pass `{ bell: !flags().test }` (a worker runs on real time, not the test's clock) |
 | own | the phrasebook raid's `r.now`; a speaker with `life: () => number` | its owner decides |
 
 The frame loop does not simulate time away: after a hidden tab it restarts from the current frame. Legacy code that used a bare
@@ -49,9 +50,10 @@ import, an import that leaves `src/`, or a layer violation. Comments are ignored
 
 Lint fails on it. The same holds for `scenes/` vs `phrasebook/`, and nothing below layer 4.5 imports a scene or the phrasebook.
 **Do:** emit an event and add a rule to `src/reactions.js`; for a per-frame query inject a function the way the hand senses the
-shelf (`hand.senses({...})` in `reactions.js`). Three places read another module off `app` instead (not lint-checked; keep it rare):
+shelf (`hand.senses({...})` in `reactions.js`). A few places read another module off `app` instead (not lint-checked; keep it rare):
 `severed` draws with `app.handDraw`, the hand's `__hand.katanaSvg` and `phrasebook/figures.js` read `app.katana.katanaSvg`,
-`page/kiri.js` calls `app.shelf.toggle()`.
+`page/kiri.js` and `page/console.js` call `app.shelf.toggle()`, `page/console.js` calls `app.hand.cut()`, `phrasebook/raid.js`
+reads `app.hand.awake()`.
 
 ## 5. Body claims and shared flags
 

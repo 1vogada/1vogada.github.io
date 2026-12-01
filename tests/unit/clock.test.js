@@ -151,3 +151,21 @@ test('unknown phase throws', () => {
   const { c } = make();
   assert.throws(() => c.onStep(() => {}, 'nope'));
 });
+
+test('real.steady: an interval plus a worker bell on the same beat, both stopped by one cancel; bell: false leaves it out', () => {
+  const { f, c } = make();
+  const bells = []; f.env.bell = (ms, fn) => { const b = { ms, fn, on: true }; bells.push(b); return () => { b.on = false; }; };
+  let n = 0;
+  const stop = c.real.steady(1000, () => n++);
+  assert.equal(bells.length, 1); assert.equal(bells[0].ms, 1000);
+  c.visibility(true); f.advance(3000);
+  assert.equal(n, 3, 'wall time: it keeps the beat while hidden');
+  bells[0].fn(); assert.equal(n, 4, 'the bell calls the same fn');
+  stop(); f.advance(3000);
+  assert.equal(n, 4, 'stopped'); assert.equal(bells[0].on, false, 'and the bell with it');
+  const stop2 = c.real.steady(500, () => n++, { bell: false });
+  assert.equal(bells.length, 1, 'no bell');
+  f.advance(1000); assert.equal(n, 6); stop2();
+  delete f.env.bell;
+  const stop3 = c.real.steady(500, () => n++); f.advance(500); assert.equal(n, 7, 'no bell in this env: just the interval'); stop3();
+});
