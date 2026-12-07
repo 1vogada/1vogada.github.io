@@ -15,6 +15,7 @@ const SKIP = new Set(['1vogada.github.io', 'hive-plugins', 'test', 'claude-skill
   'sde-project', 'testzavalkata', 'hakaton2025']);
 // Descriptions for repos whose GitHub description is empty or unhelpful.
 const DESCRIPTIONS = {
+  palisade: '2.5D factory defence in the browser: drills, conveyors, smelters and belt-fed turrets against waves from the breach',
   apiTest: 'League of Legends match history lookup on the Riot API (bring your own API key)',
 };
 const token = process.env.KIRIPAD_TOKEN;
