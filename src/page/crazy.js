@@ -12,7 +12,7 @@ import * as fog from './fog.js';
 
 const TITLE_MS = TUNE.crazy.TITLE_MS;
 
-const calmTitle = 'kiripad.dev · Projects';
+const calmTitle = 'kiripad 霧 · things made in the fog';
 let slopTitle = '✨🚀 KIRIPAD.DEV 🚀 Revolutionizing The Future With AI-Powered Synergy 🤖 100% CERTIFIED SLOP 🥣 ';
 let titleTimer = null;
 let root = null, warn = null;
