@@ -59,13 +59,14 @@ scenario(G, 'theme toggle and crazy mode warning', async (s) => {
   assert.deepEqual(await s.eval(th), { theme: 'dark', btn: '☀', saved: 'dark' }, 'remembered');
   await s.press('#theme');
   assert.deepEqual(await s.eval(th), { theme: 'light', btn: '☾', saved: 'light' });
-  // crazy mode asks first
+  // crazy mode asks first (the frozen ?legacy script still sets the old calm title)
+  const TITLE = process.env.LEGACY ? 'kiripad.dev · Projects' : 'kiripad 霧 · things made in the fog';
   const md = () => ({ crazy: document.documentElement.classList.contains('crazy'), warn: !document.getElementById('warn').hidden, toggle: document.getElementById('toggle').textContent, saved: localStorage.getItem('kiripad-mode'), title: document.title });
-  assert.deepEqual(await s.eval(md), { crazy: false, warn: false, toggle: 'Crazy mode', saved: null, title: 'kiripad.dev · Projects' });
+  assert.deepEqual(await s.eval(md), { crazy: false, warn: false, toggle: 'Crazy mode', saved: null, title: TITLE });
   await s.press('#toggle');
-  assert.deepEqual(await s.eval(md), { crazy: false, warn: true, toggle: 'Crazy mode', saved: null, title: 'kiripad.dev · Projects' }, 'a warning first');
+  assert.deepEqual(await s.eval(md), { crazy: false, warn: true, toggle: 'Crazy mode', saved: null, title: TITLE }, 'a warning first');
   await s.key('Escape');
-  assert.deepEqual(await s.eval(md), { crazy: false, warn: false, toggle: 'Crazy mode', saved: 'normal', title: 'kiripad.dev · Projects' }, 'Esc says no');
+  assert.deepEqual(await s.eval(md), { crazy: false, warn: false, toggle: 'Crazy mode', saved: 'normal', title: TITLE }, 'Esc says no');
   await s.press('#toggle');
   await s.press('#warn-yes');
   await s.run(400);
@@ -85,7 +86,7 @@ scenario(G, 'theme toggle and crazy mode warning', async (s) => {
   await s.run(200);
   await s.press('#toggle');
   m = await s.eval(md);
-  assert.deepEqual([m.crazy, m.warn, m.saved, m.title], [false, false, 'normal', 'kiripad.dev · Projects'], 'and back to boring mode with no question');
+  assert.deepEqual([m.crazy, m.warn, m.saved, m.title], [false, false, 'normal', TITLE], 'and back to boring mode with no question');
 });
 
 // alpha of the drawn fog at (x, y) of the banner
