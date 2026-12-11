@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-23T23:20:00Z",
+  "updated": "2026-12-11T15:11:59.222Z",
   "projects": [
     {
       "name": "airdrums",
@@ -33,9 +33,9 @@
     },
     {
       "name": "hive",
-      "url": "https://hive.kiripad.dev/",
+      "url": "https://kiripad.dev/hive/",
       "description": "Encrypted chat with servers and channels",
-      "code": null
+      "code": "https://github.com/1vogada/hive"
     },
     {
       "name": "max68he-web",
