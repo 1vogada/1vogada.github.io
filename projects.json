@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T09:39:13.701Z",
+  "updated": "2026-12-15T13:58:45.090Z",
   "projects": [
     {
       "name": "airdrums",
@@ -48,6 +48,12 @@
       "url": "https://github.com/1vogada/minesweeper",
       "description": "Console Minesweeper in Python, standard library only, with arrow-key controls and colours",
       "code": "https://github.com/1vogada/minesweeper"
+    },
+    {
+      "name": "minesweeper-py",
+      "url": "https://github.com/1vogada/minesweeper-py",
+      "description": "",
+      "code": "https://github.com/1vogada/minesweeper-py"
     },
     {
       "name": "minitype",
