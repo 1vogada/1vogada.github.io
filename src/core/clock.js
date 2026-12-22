@@ -146,7 +146,7 @@ export function createClock(envIn, { bus = defaultBus, DT = TUNE.physics.DT, MAX
   const phases = (names) => Object.fromEntries(names.map((n) => [n, []]));
   const stepFns = phases(STEP_PHASES), tickFns = phases(TICK_PHASES), drawFns = phases(DRAW_PHASES);
   const works = [], awakes = [];
-  let loopOn = false, last = 0, acc = 0, rafH = null;
+  let loopOn = false, last = 0, acc = 0, rafH = null, frameId = 0, inFrame = false;
   const reg = (table, names, phase, fn) => {
     if (!table[phase]) throw new Error(`clock: unknown phase "${phase}" (one of ${names.join(', ')})`);
     table[phase].push(fn);
@@ -167,7 +167,10 @@ export function createClock(envIn, { bus = defaultBus, DT = TUNE.physics.DT, MAX
 
   function runStep() { for (const n of STEP_PHASES) for (const f of stepFns[n].slice()) f(); }
   function runTick(n, dt, ms) { for (const f of tickFns[n].slice()) f(dt, ms); }
-  function frame(t) {
+  /** a number that is different for every frame while one runs, 0 outside of one (core/view.js and world/fx.js do some work once a frame) */
+  const frameNo = () => (inFrame ? frameId : 0);
+  function frame(t) { frameId++; inFrame = true; try { run(t); } finally { inFrame = false; } }
+  function run(t) {
     rafH = null;
     if (hiddenAt) return;   // tab in the background: no stepping, no drawing. The loop is picked up again on return
     if (!any(works)) { loopOn = false; return; }
@@ -218,7 +221,7 @@ export function createClock(envIn, { bus = defaultBus, DT = TUNE.physics.DT, MAX
 
   return {
     now, hidden, wall, after, every, sleep, cooldown, real, scope, GONE,
-    onStep, onTick, onDraw, hasWork, keepAwake, wake, running, frames, nextFrame,
+    onStep, onTick, onDraw, hasWork, keepAwake, wake, running, frameNo, frames, nextFrame,
     visibility, install, DT,
     /** for tests: run one frame at rAF time t */
     _frame: frame,

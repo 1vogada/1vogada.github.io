@@ -46,6 +46,7 @@
 import { TIMING, TUNE } from './tune.js';
 import { clock } from './clock.js';
 import { lines } from './lines.js';
+import { viewX, viewY, viewW } from './view.js';
 
 const speakers = new Map();   // name -> config
 const byKind = new Map();     // body kind -> config
@@ -217,10 +218,10 @@ export function ride(bodies, t) {
 
 /** legacy sayLayout(): every bubble that follows something is put on the page here, once a frame */
 export function layout() {
-  const html = document.documentElement, S = TUNE.speech;
+  const S = TUNE.speech, scrollX = viewX(), scrollY = viewY();   // (once a frame: core/view.js)
   let hs = null;
   for (const f of firsts) { const s = f(); if (s && s.say && s.say.x != null) { hs = s; break; } }
-  const h = hs ? hs.say : null, all = h ? [h] : [], x0 = scrollX + S.EDGE, x1 = scrollX + html.clientWidth - S.EDGE;
+  const h = hs ? hs.say : null, all = h ? [h] : [], x0 = scrollX + S.EDGE, x1 = scrollX + viewW() - S.EDGE;
   for (const o of layoutSource()) if (o.say && o.say.x != null) all.push(o.say);
   for (const s of all) { if (!s.w) { s.w = s.el.offsetWidth; s.h = s.el.offsetHeight; } s.x = Math.max(x0 + s.w / 2, Math.min(x1 - s.w / 2, s.x)); }
   // something it holds up (the coin) is never covered by what it says: the bubble moves to the left of it

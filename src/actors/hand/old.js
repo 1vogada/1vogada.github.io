@@ -19,6 +19,7 @@
 import { TUNE } from '../../core/tune.js';
 import { bus } from '../../core/bus.js';
 import { now } from '../../core/clock.js';
+import { viewX, viewY, viewW, viewH } from '../../core/view.js';
 import { isFree } from '../../core/claims.js';
 import { world, isHeld } from '../../world/world.js';
 import { sense, set, notice, speak } from './index.js';
@@ -32,7 +33,7 @@ const rolled = new WeakMap();    // old hand -> when it may next be rolled for (
 /** the cut-off hands there are (none wired: none) */
 const olds = () => { const f = sense().oldHands; return f ? [...f()].filter((o) => world.bodies.has(o)) : []; };
 /** the palm of an old hand, viewport px */
-export const at = (o) => { const p = o.body.getWorldCenter(); return [p.x * S - scrollX, p.y * S - scrollY]; };
+export const at = (o) => { const p = o.body.getWorldCenter(); return [p.x * S - viewX(), p.y * S - viewY()]; };
 const inView = (q, vw, vh) => q[0] > OLD.SEE[0] && q[0] < vw - 10 && q[1] > OLD.SEE[1] && q[1] < vh + OLD.SEE_BOTTOM;   // lying on the floor of the page its palm can be at (or just past) the very bottom
 
 /** it met this one (meet.js) */
@@ -52,8 +53,8 @@ export function stole(o, t) {
  */
 export function wrestable(c, o, q, t) {
   if (t <= c.cool || t <= (c.fullUntil || 0) || world.grab || !met.has(o) || isHeld(o) || !q || !world.bodies.has(q) || q.wrested) return false;
-  const vw = document.documentElement.clientWidth, vh = innerHeight, reach = Math.min(OLD.REACH[0], vw * OLD.REACH[1]), p = at(o);
-  const w = q.body.getWorldCenter(), qx = w.x * S - scrollX, qy = w.y * S - scrollY;
+  const vw = viewW(), vh = viewH(), reach = Math.min(OLD.REACH[0], vw * OLD.REACH[1]), p = at(o);
+  const w = q.body.getWorldCenter(), qx = w.x * S - viewX(), qy = w.y * S - viewY();
   if (!inView(p, vw, vh) || qx <= vw - reach || qx >= vw - 10 || qy < OLD.SEE[1] || qy > vh + OLD.SEE_BOTTOM) return false;
   q.wrested = true;   // rolled for: once per crush
   return Math.random() < TUNE.hand.WREST.CHANCE;
@@ -71,7 +72,7 @@ function weak(o, t) {
 
 /** lurking, it has something to look at: an old hand in view it has not met, or one it could eat (keeps the frame loop awake) */
 export function wants(c) {
-  const t = now(), vw = document.documentElement.clientWidth, vh = innerHeight, reach = Math.min(OLD.REACH[0], vw * OLD.REACH[1]);
+  const t = now(), vw = viewW(), vh = viewH(), reach = Math.min(OLD.REACH[0], vw * OLD.REACH[1]);
   if (world.grab) return false;
   for (const o of olds()) {
     if (isHeld(o) || !isFree(o)) continue;

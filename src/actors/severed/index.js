@@ -18,6 +18,7 @@
 import { TUNE } from '../../core/tune.js';
 import { bus } from '../../core/bus.js';
 import { clock } from '../../core/clock.js';
+import { viewX, viewY, viewW, viewH } from '../../core/view.js';
 import { defineSpeaker, say as speak } from '../../core/speech.js';
 import { machine, behaviours } from '../../core/machine.js';
 import { isFree } from '../../core/claims.js';
@@ -137,8 +138,8 @@ export { groove, grooving };
 function mirrors(o) {
   const a = o.ai, t = frameT;
   if (!a.met || a.hunting || t < a.flee || t < a.hurt || t < (a.mirrorCool || 0) || onRefuge(o) || !armOut()) return false;
-  const p = o.body.getPosition(), x = p.x * S - scrollX, y = p.y * S - scrollY;
-  return x > 0 && x < document.documentElement.clientWidth && y > 0 && y < innerHeight + B.h;
+  const p = o.body.getPosition(), x = p.x * S - viewX(), y = p.y * S - viewY();
+  return x > 0 && x < viewW() && y > 0 && y < viewH() + B.h;
 }
 /** the shelf, if it is out (a place to hide) */ export const refuge = () => (sensed.shelf ? sensed.shelf() : null);
 /** o is on the shelf */ export const onRefuge = (o) => (sensed.onShelf ? sensed.onShelf(o) : false);
@@ -219,8 +220,8 @@ export function pounce(q, from) {
   const poly = worldPoly(q); let best = null, bd = C.NEAR_PX;
   for (const o of list) {
     if (!world.bodies.has(o) || !brains.get(o).is(...C.FROM) || !isFree(o) || isHeld(o)) continue;
-    const p = o.body.getWorldCenter(), y = p.y * S - scrollY, d = edgeDist(poly, p.x * S, p.y * S);
-    if (y > 0 && y < innerHeight + C.BELOW_PX && d < bd) { bd = d; best = o; }
+    const p = o.body.getWorldCenter(), y = p.y * S - viewY(), d = edgeDist(poly, p.x * S, p.y * S);
+    if (y > 0 && y < viewH() + C.BELOW_PX && d < bd) { bd = d; best = o; }
   }
   if (!best || Math.random() >= C.CHANCE) return null;
   Object.assign(best.ai, { ride: q, cheese: true, mine: false, away: from }); brains.get(best).set('hitch');
@@ -324,7 +325,7 @@ export function tick(dt) {
     if (!a.poseSet) for (const key in look) h.pose[key] = (h.pose[key] || 0) + (look[key] - (h.pose[key] || 0)) * kp;
     turn(o, dt, b, p, ang);
     const ang2 = b.getAngle();
-    h.a = ang2; h.x = p.x * S - scrollX - 35 * Math.cos(ang2); h.y = p.y * S - scrollY - 35 * Math.sin(ang2);
+    h.a = ang2; h.x = p.x * S - viewX() - 35 * Math.cos(ang2); h.y = p.y * S - viewY() - 35 * Math.sin(ang2);
     app.handDraw.handDraw(h, a.wig || 0, 0, 0);
   }
 }

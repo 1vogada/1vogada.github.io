@@ -12,6 +12,7 @@
 import { TUNE } from '../../core/tune.js';
 import { bus } from '../../core/bus.js';
 import { clock } from '../../core/clock.js';
+import { viewX, viewY, viewW, viewH } from '../../core/view.js';
 import { isFree } from '../../core/claims.js';
 import { flags } from '../../core/debug.js';
 import { world, isHeld, isCrazy, NO_HIT } from '../../world/world.js';
@@ -28,15 +29,15 @@ let next = 0;        // not again before this (game ms)
 /** the tower being built or pulling, or null */ export const tower = () => T;
 /** o's place: 0 bottom, 1 middle, 2 top (or -1) */ export const tier = (o) => (T ? T.hands.indexOf(o) : -1);
 
-const vw = () => document.documentElement.clientWidth;
+const vw = () => viewW();
 const where = (o) => { const p = o.body.getPosition(); return [p.x * S, p.y * S]; };
 
 /** up for it: awake, walking on its feet (not hurt), met the new hand, nobody holding it, not hunting, not on the shelf, in view */
 function ready(o, t) {
   const a = o.ai, m = brain(o);
   if (!world.bodies.has(o) || !m || !m.is('walk') || !a.met || a.hunting || a.gait === 'crawl' || t < a.hurt || t < a.flee || isHeld(o) || !isFree(o) || onRefuge(o)) return false;
-  const [x, y] = where(o), vx = x - scrollX, vy = y - scrollY;
-  return vx > 0 && vx < vw() && vy > 0 && vy < innerHeight + SV.BODY.h;
+  const [x, y] = where(o), vx = x - viewX(), vy = y - viewY();
+  return vx > 0 && vx < vw() && vy > 0 && vy < viewH() + SV.BODY.h;
 }
 
 /** where o belongs in the tower now: { x, y, a } page px and its angle (fingers along the tower, away from the bottom) */
@@ -51,7 +52,7 @@ function line() {
   if (T.phase !== 'pull') return [T.B, [0, -1]];
   // pulling: the top one's fingertips are on the arm's grip G; the bottom one digs in on the floor LEN away, to the left, and
   // they lean back along that line (hanging off the arm if it is too high for their feet to reach the floor)
-  const r = wrist(); if (r) T.G = [r.grip[0] + scrollX, r.grip[1] + scrollY];
+  const r = wrist(); if (r) T.G = [r.grip[0] + viewX(), r.grip[1] + viewY()];
   const G = T.G, dy = T.floor - G[1], F = [G[0] - Math.sqrt(Math.max(0, LEN * LEN - dy * dy)), T.floor];
   const d = Math.hypot(G[0] - F[0], G[1] - F[1]) || 1, u = [(G[0] - F[0]) / d, (G[1] - F[1]) / d];
   return [[G[0] - u[0] * LEN, G[1] - u[1] * LEN], u];
@@ -61,7 +62,7 @@ function tip() { const [B, u] = line(); return [B[0] + u[0] * LEN, B[1] + u[1] *
 
 function start(t, hands) {
   hands.sort((p, q) => where(q)[0] - where(p)[0]);   // the one nearest the edge braces, the furthest climbs highest
-  const bx = scrollX + vw() - TW.EDGE_PX;
+  const bx = viewX() + vw() - TW.EDGE_PX;
   T = { hands, phase: 'gather', B: [bx, null], floor: null, n: 0, at: t, born: t, asked: 0 };
   for (const o of hands) { o.ai.there = false; set(o, 'gather'); }
   say(hands[0], 'towerCall', true);
@@ -122,8 +123,8 @@ export function towerTick(dt) {
     if (t - T.at > TW.REACH_S * 1000) { end('bored'); return; }   // (busy with something else, it may still come back to lurk in time)
     const [px, py] = tip();
     if (arm.is('lurk') && lurks() && t >= T.asked) { T.asked = t + TW.ASK_MS; bus.emit('sev.tower', { hand: T.hands[2], x: px, y: py }); }   // up here! the arm leans in to look
-    if (arm.is('peer') && arm.t > TW.GRAB_AFTER_S && Math.hypot(arm.grip[0] + scrollX - px, arm.grip[1] + scrollY - py) < TW.GRAB_PX) {
-      T.phase = 'pull'; T.at = t; T.G = [arm.grip[0] + scrollX, arm.grip[1] + scrollY];
+    if (arm.is('peer') && arm.t > TW.GRAB_AFTER_S && Math.hypot(arm.grip[0] + viewX() - px, arm.grip[1] + viewY() - py) < TW.GRAB_PX) {
+      T.phase = 'pull'; T.at = t; T.G = [arm.grip[0] + viewX(), arm.grip[1] + viewY()];
       for (const o of T.hands) o.body.getFixtureList().setFilterData(NO_HIT);   // hanging on: nothing on the page knocks them now
       say(T.hands[2], 'towerPull', true);
       bus.emit('sev.towerGrab', { hand: T.hands[2], hands: [...T.hands] });

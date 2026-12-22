@@ -41,8 +41,12 @@ export function drip(q) {
   el.style.width = el.style.height = sz.toFixed(1) + 'px'; el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; world.layer.appendChild(el);
   world.bits.push({ el, x: q[0], y: q[1], vx: (Math.random() - 0.5) * 90, vy: -60 - Math.random() * 110, t: 0, life: 0.5 + Math.random() * 0.5 });
 }
+let shaken = 0;   // the frame #projects last started to shake in
 /** shake #projects (legacy: remove 'shake', reflow, add 'shake') */
-export function shake() { const m = document.getElementById('projects'); m.classList.remove(F.SHAKE_CLASS); void m.offsetWidth; m.classList.add(F.SHAKE_CLASS); }
+export function shake() {
+  const f = clock.frameNo(); if (f && f === shaken) return; shaken = f;   // several smashes in one frame: it already starts from the beginning, and the reflow is dear with hundreds of pieces about
+  const m = document.getElementById('projects'); m.classList.remove(F.SHAKE_CLASS); void m.offsetWidth; m.classList.add(F.SHAKE_CLASS);
+}
 /** take every particle off the page (legacy resetAll: for (const p of world.bits.splice(0)) p.el.remove()) */
 export function clearBits() { for (const p of world.bits.splice(0)) p.el.remove(); }
 

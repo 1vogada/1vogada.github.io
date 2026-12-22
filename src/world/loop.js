@@ -22,6 +22,7 @@ import { TUNE } from '../core/tune.js';
 import { bus } from '../core/bus.js';
 import { clock } from '../core/clock.js';
 import { ride } from '../core/speech.js';
+import { viewX, viewY, viewH, refresh } from '../core/view.js';
 import { world, remove } from './world.js';
 import { tear, give, snap } from './drag.js';
 import { rootStretch, unstretch } from './stretch.js';
@@ -47,7 +48,7 @@ function forces() {
 }
 function joints() {
   const grab = world.grab;
-  if (grab) grab.joint.setTarget({ x: (grab.cx + scrollX) / S, y: (grab.cy + scrollY) / S });
+  if (grab) grab.joint.setTarget({ x: (grab.cx + viewX()) / S, y: (grab.cy + viewY()) / S });
 }
 function stepWorld() { world.b2.step(DT, P.VELOCITY_ITERS, P.POSITION_ITERS); }
 function bodies() {
@@ -78,11 +79,12 @@ function bodies() {
 
 // resting a carried card at the top or bottom edge of the screen scrolls the page
 function autoscroll(dt, ms) {
+  viewY();   // the frame's first look at the page, before anything is written (core/view.js)
   const grab = world.grab;
   if (!grab || grab.o.root) return;
-  const edge = D.EDGE_PX, y = grab.cy, d = y < edge ? y - edge : y > innerHeight - edge ? y - (innerHeight - edge) : 0;
+  const edge = D.EDGE_PX, y = grab.cy, d = y < edge ? y - edge : y > viewH() - edge ? y - (viewH() - edge) : 0;
   grab.edge = d ? (grab.edge || 0) + ms : 0;
-  if (grab.edge > D.EDGE_WAIT_MS) scrollBy({ top: d * D.EDGE_RATE * ms / 16, behavior: 'instant' });
+  if (grab.edge > D.EDGE_WAIT_MS) { scrollBy({ top: d * D.EDGE_RATE * ms / 16, behavior: 'instant' }); refresh(); }
 }
 
 function draw(k) {
@@ -91,7 +93,7 @@ function draw(k) {
   // The correction fades out when the card is far behind, which only happens when something blocks it
   hx = 0; hy = 0;
   if (grab && !grab.o.root) {
-    const a = grab.joint.getAnchorB(), dx = grab.cx + scrollX - a.x * S, dy = grab.cy + scrollY - a.y * S, d = Math.hypot(dx, dy);
+    const a = grab.joint.getAnchorB(), dx = grab.cx + viewX() - a.x * S, dy = grab.cy + viewY() - a.y * S, d = Math.hypot(dx, dy);
     const f = d < D.HELD_SNAP_PX ? 1 : Math.max(0, 1 - (d - D.HELD_SNAP_PX) / D.HELD_FADE_PX); hx = dx * f; hy = dy * f;
   }
   for (const o of world.bodies) {
