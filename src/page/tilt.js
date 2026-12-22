@@ -37,9 +37,12 @@ export function install(app) {
     if (document.hidden || isCrazy()) return;
     for (const o of world.bodies) {
       if (!BAND.has(o.kind) || (o.root && !o.el.classList.contains('pulling'))) continue;
-      const el = o.el, m = ROT.exec(el.style.transform);
-      const bx = m ? (parseFloat(m[1]) * ROLL).toFixed(1) + 'px' : '0px';
-      if (el.style.getPropertyValue('--bx') !== bx) el.style.setProperty('--bx', bx);
+      const m = ROT.exec(o.el.style.transform), bx = m ? (parseFloat(m[1]) * ROLL).toFixed(1) + 'px' : '0px';
+      if (o.root) { if (o.el.style.getPropertyValue('--bx') !== bx) o.el.style.setProperty('--bx', bx); continue; }   // (the pointer sets it on a grid card too)
+      // A loose card or a scrap has it on the band itself: set on the card, everything written on it would inherit it, and the
+      // browser works the styles of all of that out again, for every turning scrap, every frame
+      let b = o.band; if (!b || b.of !== o.el) b = o.band = { of: o.el, el: o.el.querySelector('.band'), bx: '0px' };
+      if (b.el && b.bx !== bx) { b.bx = bx; b.el.style.setProperty('--bx', bx); }
     }
   };
   // Bodies move only while the frame loop runs. A frame reads what the last one drew (as the old loop of its own did, which ran
