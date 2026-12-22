@@ -1,7 +1,7 @@
 # kiripad.dev: how the page is built
 
-One page to find your way. The code is native ES modules under `src/`, loaded by `index.html` through `/src/main.js`.
-No build step. `?legacy` still loads the old `scripts/legacy.js` (about to be deleted; ignore it).
+One page to find your way. The code is native ES modules under `src/`. Visitors get them packed
+into one file, `dist/app.js` (`npm run stamp` makes it, and it is committed); open the page with `?src` to run `src/` itself while you work. `?legacy` still loads the old `scripts/legacy.js` (about to be deleted; ignore it).
 
 | doc | for |
 |---|---|
@@ -17,7 +17,7 @@ A file imports only from a layer with a lower number, or from its own package. `
 
 | layer | folder | package | may import |
 |---|---|---|---|
-| 1 | `src/core/` | core: `clock bus events lines speech machine claims tune debug commands` | core only |
+| 1 | `src/core/` | core: `clock view bus events lines speech machine claims tune debug commands` | core only |
 | 2 | `src/world/` | world: `world loop drag shatter cut fx stretch bite math` | core |
 | 3 | `src/actors/` | one package per actor: `cards.js`, `katana.js`, `hand/`, `severed/`, `shelf.js` | core, world. **Never another actor** |
 | 4 | `src/page/`, `src/lines/` | two packages (not each other) | core, world, actors |
@@ -47,10 +47,10 @@ public API. Every module exports `install(app)`; `app` holds every module by its
 | toasts | `src/page/toast.js` (actors emit `ui.toast`) | `toast.*` in each `src/lines/*.js` | `styles/base.css` |
 | the knocked-off toast as a body (kind `toast`) you can throw to the hand | `src/page/bread.js` (from `toast.js`; caught in `hand/behaviours/catch.js`) | `bread.*` in `src/lines/page.js`, `hand.toast`, `hand.toastEat` | inline |
 | greeting typewriter | `src/page/greeting.js` | `greeting.hello` in `src/lines/page.js` | |
-| banner fog; kiri flood and typed secrets | `src/page/fog.js`; `src/page/kiri.js` | `toast.fog` | `styles/fog.css` |
+| banner fog; kiri flood and typed secrets | `src/page/fog.js` (draws only what changed: whole fog every `TUNE.fog.IDLE_MS`; anything new that shows in it must call `wake()`); `src/page/kiri.js` | `toast.fog` | `styles/fog.css` |
 | the katana slits the fog; slashing 棚 opens the shelf | `src/page/slash.js` (on `blade.moved`, in `reactions.js`); `slit` in `fog.js`, `kiri.js` | `katana.tana` | inline |
 | blind in the kiri flood: the hand gropes, a hole wiped by it and it sees you (blind-fog) | `src/actors/hand/behaviours/grope.js`; `sight()` / `blind()` / `unseen()` in `hand/index.js`; `flooded()` / `fogAt()` in `src/page/kiri.js`, injected via `hand.senses` in `reactions.js` | `hand.dark/grope/there/light` | |
-| a ghost in the fog: the eaten old hand lingers in the banner fog, roams the kiri flood tapping cards, is bowed to by old hands, laid to rest by wiping | `src/page/ghost.js` (drawn through `overlay` in `fog.js`, `kiri.js`); `severed.salute` | `ghost.*`, `card.ghost`, `sev.ghost`, `toast.ghost` | inline |
+| a ghost in the fog: the eaten old hand lingers in the banner fog, roams the kiri flood tapping cards, is bowed to by old hands, laid to rest by wiping | `src/page/ghost.js` (drawn through `overlay(fn, busy)` in `fog.js`, `kiri.js`; `wake()` in `fog.js` when it rises); `severed.salute` | `ghost.*`, `card.ghost`, `sev.ghost`, `toast.ghost` | inline |
 | a card yanked or tugged goes long and thin and cracks (the stretch look); bite marks as a clip-path | `src/world/stretch.js`; `src/world/bite.js` | | inline |
 | small shared maths (`clamp01`, `wrapA`) | `src/world/math.js` | | |
 | the ledge that keeps the toast or the kept coin on your screen | `src/page/ledge.js` (used by `bread.js`, `coinbody.js`) | | |
@@ -86,7 +86,7 @@ public API. Every module exports `install(app)`; `app` holds every module by its
 ```
 frame(t): tab hidden -> return (resumes when shown)    no hasWork() true -> stop
           ms = min(250, t - last); acc += ms / 1000
-  tick  input     world/loop autoscroll
+  tick  input     page/tilt: the embroidery rolls with each card (as the last frame drew it); world/loop autoscroll
   step  (while acc >= DT, DT = 1/240 s)
         pose      world/loop: px, py, pa of every body
         forces    world/loop: root springs (+ shake torque draws); severed/gait: legs, upright torque, walk force
@@ -106,11 +106,15 @@ frame(t): tab hidden -> return (resumes when shown)    no hasWork() true -> stop
   busy ? next frame : stop
 ```
 
+In anything that runs in a frame, ask `core/view.js` for the scroll offset and the viewport (`viewX()`, `viewY()`, `viewW()`,
+`viewH()`), not the browser: it reads them once per frame. `scrollX` or `clientWidth` asked after a style was written lays the page out
+again each time (pitfalls.md 3b). When everything has settled the loop stops and the page asks for no frames; keep it that way.
+
 | register with | signature | who uses it today |
 |---|---|---|
 | `clock.onStep(fn, phase)` | `fn()` per 1/240 s step | world/loop (pose, forces, joints, world, bodies), severed/gait (forces), world/shatter (impacts, blasts) |
-| `clock.onTick(fn, phase)` | `fn(dt, ms)` per frame | world/loop (input), world/fx (fx), world/cut (blade), hand (hand), severed (severed), page/bread and page/coinbody (late) |
-| `clock.onDraw(fn, phase)` | `fn(k)` per frame | world/loop (bodies), core/speech (bubbles) |
+| `clock.onTick(fn, phase)` | `fn(dt, ms)` per frame | page/tilt and world/loop (input), world/fx (fx), world/cut (blade), hand (hand), severed (severed), page/bread and page/coinbody (late) |
+| `clock.onDraw(fn, phase)` | `fn(k)` per frame | world/loop (bodies), core/speech (bubbles), page/tilt (bubbles: one more look after the last frame) |
 | `clock.hasWork(fn)` | may the loop start / run this frame | world/loop (bodies exist), world/fx (bits), hand, severed, shelf |
 | `clock.keepAwake(fn)` | ask for another frame | world/loop (grab, root, die, say, awake bodies), world/fx, hand, severed, shelf |
 | `clock.wake()` | start the loop if stopped and there is work | anything that just made work (a line said, a state set) |
@@ -130,8 +134,8 @@ The phases are fixed in `core/clock.js` (`STEP_PHASES`, `TICK_PHASES`, `DRAW_PHA
 | `node --test tests/unit/*.test.js` | unit tests, plain node (core, the lines snapshot, hand behaviours, gait, cut geometry, hand drawing, styles split) |
 | `UPDATE_SNAPSHOT=1 node --test tests/unit/<file>.test.js` | rewrite that test's snapshot from the modules: `tests/unit/lines.snapshot.json` (lines-snapshot), `tests/unit/fixtures/*.json` (cut-geometry, hand-draw, sev-gait); review the diff |
 | `node scripts/lint-layers.mjs` | the layer rules, no timers or `performance.now` outside `src/core/`, no `window.__` outside `src/core/debug.js` |
-| `npm run stamp` | regenerate the import map in `index.html`. **After any change under `src/`** (add, remove or edit: the stamp hashes contents) |
-| `npm run stamp:check` | what CI runs: fails if the import map is stale |
+| `npm run stamp` | pack `src/` into `dist/app.js` and bump its `?v=` in `index.html`. **After any change under `src/`**; commit both files (needs `npm ci` once) |
+| `npm run stamp:check` | what CI runs: fails if `dist/app.js` is not what `src/` builds to |
 
 A failing scenario writes the actual trace to `tests/shots/<group>--<name>.actual.json` and prints the first difference.
 Open the page with `?debug` for a strict bus (an unknown event type throws; the scenarios always run with a strict bus) and `?debug=events` to log every emit.
@@ -141,6 +145,7 @@ Open the page with `?debug` for a strict bus (an unknown event type throws; the 
 
 GitHub Pages caches every file for 10 minutes on its own, so a new file next to an old one can break the page.
 
-- Modules: every `/src/*.js` URL in the import map carries one `?v=N`. Run `npm run stamp` after any change under `src/` and commit `index.html` with it (CI's `npm run stamp:check` fails otherwise).
+- Code: the page loads `/dist/app.js?v=N`, all of `src/` in one minified file. Run `npm run stamp` after any change under `src/` and commit `dist/app.js` and `index.html` with it (CI's `npm run stamp:check` fails otherwise). The tests run on `dist/app.js` too, so stamp before `npm test`. Merge conflict in either file: take any side, then stamp again.
+- `projects.json` and `site.json` are asked for by the inline script in the head (`window.early`), so they arrive with the code, not after it; `page/directory.js` picks them up.
 - Styles: the seven `<link rel="stylesheet" href="/styles/<name>.css?v=N">` in `index.html` are bumped **by hand**: change a stylesheet, bump its `?v=`.
 - `styles/phrasebook.css` is loaded by `src/phrasebook/menu.js` with `?v=` + `VER`: bump `VER` there when that stylesheet changes.

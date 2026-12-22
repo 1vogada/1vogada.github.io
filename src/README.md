@@ -2,7 +2,7 @@
 
 > Start with [`docs/`](../docs/README.md): the map, recipes for changes, the event catalogue and the pitfalls. This file is the core contract reference.
 
-Native ES modules, no build step. Loaded through `/src/main.js` by default since the parity suite passed (all 35 scenarios, strict); `?legacy` loads the old script. Was behind `?next` until the parity suite passes on old
+Native ES modules, packed into `dist/app.js` by `npm run stamp` (`?src` in the URL runs them as they are). The default since the parity suite passed (all 35 scenarios, strict); `?legacy` loads the old script. Was behind `?next` until the parity suite passes on old
 and new; then the default flips. **Nothing here may change behaviour**: same lines, same timings, same random draws in the
 same order (a seeded `Math.random` gives identical runs old vs new), same order of effects within a frame.
 
@@ -52,9 +52,16 @@ GONE                       // what a scope's pending sleep() rejects with on end
 onStep(fn, phase) / onTick(fn, phase) / onDraw(fn, phase) -> off
 hasWork(fn) / keepAwake(fn) -> off
 wake(); running()          // legacy run(); loopOn
+frameNo()                  // a new number for every frame while one runs, 0 outside of one
 frames(fn) -> cancel; nextFrame(fn) -> cancel      // independent rAF loops (fn(t) returning false stops)
 visibility(hidden)         // the visibilitychange handler (wired by install; tests call it)
 createClock(env)           // an independent clock with a fake env (tests)
+```
+
+### view.js
+```js
+viewX(); viewY(); viewW(); viewH()   // scrollX, scrollY, clientWidth, innerHeight: read once per frame; live outside of one
+refresh()                            // read them again (the page was scrolled inside a frame)
 ```
 
 ### bus.js / events.js
@@ -120,7 +127,7 @@ claim(body, owner, why) -> release; holder(body); holders(body); isFree(body); h
    whole Surprise me scene, the greeting, trails, the severed hand's `sevRest` safety timer, the button bubbles). Moving
    those onto the paused clock would change what happens while the tab is hidden, so `clock.real.*` and
    `scope(name, { wall: true })` keep them on wall time. Scenes use wall scopes.
-4. **`frames()` / `nextFrame()` / `wall()`** for the independent rAF loops (fog, flood, band roll, raid, coin) and the coin's
+4. **`frames()` / `nextFrame()` / `wall()`** for the independent rAF loops (fog, flood, raid, coin; the band roll runs on the frame loop now) and the coin's
    `performance.now()`; lint also bans `requestAnimationFrame`/`clearTimeout` outside core. Each `frames()` loop requests its
    own rAF, so the relative order of loops (and of their random draws) is the legacy order.
 5. **The phrasebook raid keeps its own clock** (`r.now`: frame ms added only while visible, clamped to 250). Its speakers
@@ -160,7 +167,7 @@ Legacy script order, because it fixes the order of same-type DOM listeners on th
 1. core: tune, events, bus, clock (visibilitychange listener), lines, speech (draw phase `bubbles`), machine, claims, debug
    (strict bus, `window.__kiri`, `__timing`, `__pick`, `__lines`; later hooks publish at once)
 2. lines/*: cards, katana, hand, severed, shelf, phrasebook (they call `defineLines` when imported)
-3. page above the physics: toast, directory (fetches), reader (hashchange, Escape), search, tilt (band roll loop)
+3. page above the physics: toast, directory (fetches), reader (hashchange, Escape), search, tilt (band roll)
 4. legacy `cardPhysics()`: world, loop, drag (grid pointerdown, pointermove, pointerup/cancel, touchmove, click capture,
    dragstart, document pointerdown), shatter, cut, fx, cards, katana (DOM, hero pointermove, dblclick, Escape keydown),
    hand (poses, draw, zones, tug, 18 behaviours, index), severed (gait, 7 behaviours, index), shelf
@@ -272,7 +279,7 @@ Inline script of `index.html` (master 41683e8) and `scripts/phrasebook.js`.
 | `scene`, `GONE`, `sleep` | `scenes/scene.js` (`core/clock.js` `GONE`, wall scope) |
 | `swatsLeft`, noBtn/goBtn click, `handScene` (`makeBtns`, `tap`, smash, `turn`, `fly`, `hover`, `poke`, `stopClock`, `clock`, `myPick`, `go`, result, Yes press) | `scenes/coin.js` |
 | `SENT`, `welcomeBack`, `pageshow` | `scenes/welcome-back.js` |
-| hero fog: `cv`, `ctx`, `mask`, `mctx`, `hint`, `W/H/dpr/last/running/wiped`, `REGROW_S`, `heroGrow`, `regrowMask`, `blobs`, `fogRGB`, `rgb`, `resize`, `wipe`, `frame`, `setRunning`, pointermove/pointerleave, ResizeObserver, IntersectionObserver, visibilitychange, `refog` | `page/fog.js` |
+| hero fog: `cv`, `ctx`, `mask`, `mctx`, `hint`, `W/H/dpr/last/running/wiped` (now `wipedPx`), `REGROW_S`, `heroGrow`, `regrowMask`, `blobs`, `fogRGB`, `rgb`, `resize`, `wipe`, `frame`, `setRunning`, pointermove/pointerleave, ResizeObserver, IntersectionObserver, visibilitychange, `refog` | `page/fog.js` |
 | kiri flood: `kv`, `kctx`, `km`, `kmctx`, `FLOOD_*`, `flood`, `kW/kH/kdpr/kS/kLast`, `kGrow`, `kBlobs`, `ease`, `pageH`, `kSize`, `kMaskSize`, `kWipe`, `kFrame`, `floodPage`, `liftFlood`, its pointermove/scroll/resize | `page/kiri.js` |
 | `themeBtn`, `darkNow`, `syncTheme`, theme click, prefers-color-scheme change | `page/theme.js` |
 | `typed`, keys keydown, hero click (secret tap) | `page/kiri.js` (the shelf through `actors/shelf.js`, the fog's alpha through `page/fog.js` `alphaAt`) |

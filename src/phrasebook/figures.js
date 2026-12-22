@@ -35,7 +35,7 @@ function handParts(pose, a, x, y, sh = 70) {
     Object.assign(c, { x: vw - 250, y: 400, a, sh: 400 + sh, pose: typeof pose === 'string' ? { ...H.POSES[pose] } : { ...H.POSES.lurk, ...pose } }); H.draw(0, 0, 0);
     const g = (ks) => `<g class="pb-hand" transform="translate(${x - (vw - 250)} ${y - 400})">${ks.map((k) => `<path class="${k === 'thumb' ? 'flesh' : k === 'talonT' ? 'talon' : c[k].getAttribute('class')}" d="${c[k].getAttribute('d') || ''}"/>`).join('')}</g>`;
     const out = { under: g(parts.slice(0, 2)), over: g(parts.slice(2)) }; out.all = out.under + out.over;
-    Object.assign(c, { x: keep.x, y: keep.y, a: keep.a, sh: keep.sh, pose: keep.pose }); parts.forEach((k, i) => { if (keep.d[i] == null) c[k].removeAttribute('d'); else c[k].setAttribute('d', keep.d[i]); }); c.eye.setAttribute('class', keep.eye || 'eye');
+    Object.assign(c, { x: keep.x, y: keep.y, a: keep.a, sh: keep.sh, pose: keep.pose }); parts.forEach((k, i) => { c[k]._put = null; if (keep.d[i] == null) c[k].removeAttribute('d'); else c[k].setAttribute('d', keep.d[i]); }); c.eye.setAttribute('class', keep.eye || 'eye');
     return out;
   } catch (e) { return null; }
 }

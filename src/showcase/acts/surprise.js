@@ -86,7 +86,8 @@ async function coinOut(r, app, x, y, side = 'heads') {
 /** the ghost picks the coin up where it lies */
 async function pickCoin(r) {
   let [x, y] = r.at(coinBody());
-  if (y < 90 || y > innerHeight - 60) { await r.scrollTo(y + scrollY - innerHeight * 0.6); [x, y] = r.at(coinBody()); }
+  // (it usually lies on the screen's bottom edge, 21 px up: that is in reach, and scrolling would drop it off its ledge)
+  if (y < 90 || y > innerHeight - 12) { await r.scrollTo(y + scrollY - innerHeight * 0.6); [x, y] = r.at(coinBody()); }
   await r.glide(x, y); await r.down(); if (!(await r.until(() => world.grab && world.grab.o.kind === 'coin', 1000))) throw new Error('the ghost missed the coin'); return [x, y]; }
 
 export const PART = {

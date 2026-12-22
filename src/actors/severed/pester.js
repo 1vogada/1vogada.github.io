@@ -10,6 +10,7 @@
 // the tower; never in crazy mode, never while the tower is up or could be (three old hands that have all met the new hand have that on their minds).
 import { TUNE } from '../../core/tune.js';
 import { clock } from '../../core/clock.js';
+import { viewX, viewY, viewW, viewH } from '../../core/view.js';
 import { isFree } from '../../core/claims.js';
 import { flags } from '../../core/debug.js';
 import { world, isHeld, isCrazy } from '../../world/world.js';
@@ -38,8 +39,8 @@ export const pesterFrom = (o) => (P && P.o === o ? P.from : null);
 function ready(o, t) {
   const a = o.ai, m = brain(o);
   if (!world.bodies.has(o) || !m || !m.is('walk', 'rest') || a.hunting || a.gait === 'crawl' || t < a.hurt || t < a.flee || isHeld(o) || !isFree(o) || onRefuge(o)) return false;
-  const p = o.body.getPosition(), vx = p.x * S - scrollX, vy = p.y * S - scrollY;
-  return vx > 0 && vx < document.documentElement.clientWidth && vy > 0 && vy < innerHeight + SV.BODY.h;
+  const p = o.body.getPosition(), vx = p.x * S - viewX(), vy = p.y * S - viewY();
+  return vx > 0 && vx < viewW() && vy > 0 && vy < viewH() + SV.BODY.h;
 }
 
 /** once a frame, before the hands think (from tick() in ./index.js): your mouse has gone still: the nearest one goes */
@@ -50,7 +51,7 @@ export function pesterTick() {
   if (tower() || (list.size === SV.MAX && [...list].every((o) => o.ai.met))) return;   // three that have met the new hand: the hand tower comes first
   const w = wrist(); if (w && w.is('poke')) return;            // the arm beat it to it this time
   let best = null, bd = Infinity;
-  for (const o of list) { if (!ready(o, t)) continue; const d = Math.abs(o.body.getPosition().x * S - scrollX - at[0]); if (d < bd) { bd = d; best = o; } }
+  for (const o of list) { if (!ready(o, t)) continue; const d = Math.abs(o.body.getPosition().x * S - viewX() - at[0]); if (d < bd) { bd = d; best = o; } }
   if (!best) return;
   spent = mv; P = { o: best, from: mv, poked: false, n: 0 };
   set(best, 'pester');

@@ -12,6 +12,7 @@
 
 import { TUNE } from '../../core/tune.js';
 import { clock } from '../../core/clock.js';
+import { viewX, viewY } from '../../core/view.js';
 import { world } from '../../world/world.js';
 
 const S = TUNE.physics.S, P = TUNE.physics, LEG = TUNE.severed.LEG;
@@ -52,7 +53,7 @@ export function feet(o, a, dt) {
     }
   }
   a.air = air;
-  const out = [null, null, null, null, null]; for (const k in a.feet) out[k] = [a.feet[k].x - scrollX, a.feet[k].y - 22 - scrollY];   // the joint above the pointed tip
+  const out = [null, null, null, null, null]; for (const k in a.feet) out[k] = [a.feet[k].x - viewX(), a.feet[k].y - 22 - viewY()];   // the joint above the pointed tip
   o.hand.feet = out;
 }
 
@@ -87,7 +88,7 @@ export function turn(o, dt, b, p, ang) {
       }
     }
     const open = Math.abs(a.face), g = GAIT[a.gait]; a.vx = a.fd === a.dir ? a.vx * open * open : 0;
-    h.m = -a.fd; h.sx = Math.max(0.07, Math.sin(open * Math.PI / 2)); h.cx = p.x * S - scrollX;
+    h.m = -a.fd; h.sx = Math.max(0.07, Math.sin(open * Math.PI / 2)); h.cx = p.x * S - viewX();
     a.hh += (g.hh * (1 - 0.1 * (1 - open)) - (a.air ? g.bob : 0) - (a.hop || 0) - a.hh) * (1 - Math.exp(-dt * 9));
     feet(o, a, dt);
   } else { h.feet = null; a.feet = null; h.sx = 1; a.face = a.fd = a.dir; }

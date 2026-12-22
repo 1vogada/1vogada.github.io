@@ -30,7 +30,7 @@ export function raidArm() {   // counts only the time the menu is really in fron
   unarm(); armed = 0; if (!hand()) return;
   armT = clock.real.every(TICK, () => { if (!menu.isOpen()) return unarm(); if (!document.hidden) armed += TICK; if (armed >= LINGER) { unarm(); raidStart(); } });
 }
-function loadPlanck() { return window.planck ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = new URL('../../vendor/planck-1.4.2.min.js', import.meta.url).href; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function loadPlanck() { return window.planck ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/vendor/planck-1.4.2.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 export async function raidStart() {
   const H = hand(); if (!H || !menu.isOpen() || raid) return;
   unarm();

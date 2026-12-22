@@ -28,7 +28,6 @@ let app = null;
 // Bump VER, and the ?v= on scripts/phrasebook.js's tag in index.html, whenever the stylesheet changes: GitHub Pages caches each
 // file for ten minutes on its own, and a new script with an old stylesheet looks broken
 const VER = 17;
-const here = import.meta.url;
 
 // ---- what this file knows: which occasion each list belongs to (a line key), and where the figures go ----
 const CHAPTERS = [
@@ -428,7 +427,7 @@ let opened = false, lastFocus = null, glance = { fresh: new Set(), since: 0 };
 export const isOpen = () => opened;
 export const q = (s) => el.querySelector(s);
 function make() {
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../styles/phrasebook.css?v=' + VER, here).href;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/styles/phrasebook.css?v=' + VER;
   const ready = new Promise((res) => { css.onload = css.onerror = res; }); document.head.appendChild(css);
   el = document.createElement('div'); el.className = 'pb'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pb-title');
   el.innerHTML = `<div class="pb-shade"></div>

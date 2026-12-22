@@ -7,6 +7,7 @@
 // setStepping(fps) (the 1926 egg, chain silent-film): every hand is redrawn on the page only fps times a second, all else unchanged.
 
 import { now } from '../../core/clock.js';
+import { viewW, viewH } from '../../core/view.js';
 import { FING, THUMB, BEND, ARCH, PALM, EYE } from './poses.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -26,9 +27,14 @@ export function handParts(extra) {
 // and pose.legs stands it on its first two fingers, stepping with c.gait
 /** legacy handDraw(c, wig, shake, strain); sets c.tip, c.arm2 */
 export function handDraw(c, wig, shake, strain) {
-  if (step && held(c)) { const s = Object.create(c); for (const k of PARTS) s[k] = SINK; paint(s, wig, shake, strain); c.tip = s.tip; if (Object.hasOwn(s, 'arm2')) c.arm2 = s.arm2; return; }
-  paint(c, wig, shake, strain);
+  const away = c.offscreen ? viewW() + 'x' + viewH() : '';
+  if ((step && held(c)) || (away && c.gone === away)) { const s = Object.create(c); for (const k of PARTS) s[k] = SINK; paint(s, wig, shake, strain); c.tip = s.tip; if (Object.hasOwn(s, 'arm2')) c.arm2 = s.arm2; return; }
+  c.gone = away; paint(c, wig, shake, strain);
 }
+
+// c.offscreen (actors/severed/index.js sets it): an old hand walking about on a part of the page you scrolled away from. It goes on,
+// but nobody sees the drawing: the first one out there is still put on the page (c.gone: what stands there is out of sight too), the
+// next ones not until it is back, or the window changes size (what stood out of sight may be in a taller window)
 
 // silent film (the 1926 egg; src/reactions.js on 'page.film'): every hand's drawing is put on the page only `fps` times a second of
 // game time, so it moves in jerky, hand-cranked steps. Everything is still computed every call (the same two random draws, the same
@@ -39,8 +45,13 @@ const PARTS = ['thumb', 'talonT', 'flesh', 'talon', 'crease', 'vein', 'eye', 'pu
 export function setStepping(fps) { step = fps > 0 ? 1000 / fps : 0; }
 function held(c) { const t = now(); if (c.stepAt != null && t >= c.stepAt && t - c.stepAt < step) return true; c.stepAt = t; return false; }
 
+// an attribute goes to the page only when it changed: a hand lying asleep or an arm waiting past the edge is drawn the same every
+// frame, and a path set again to the same value is parsed, laid out and painted again all the same
+// (el._put: what was set last. Code that sets these attributes itself clears it: phrasebook/figures.js)
+function put(el, name, v) { const was = el._put || (el._put = {}); if (was[name] === v) return; was[name] = v; el.setAttribute(name, v); }
+
 function paint(c, wig, shake, strain) {
-  const p = c.pose, ca = Math.cos(c.a), sa = Math.sin(c.a), tm = now() / 1000, vw = document.documentElement.clientWidth, mr = c.m || 1;
+  const p = c.pose, ca = Math.cos(c.a), sa = Math.sin(c.a), tm = now() / 1000, vw = viewW(), mr = c.m || 1;
   const ox = c.x + (Math.random() - 0.5) * shake, oy = c.y + (Math.random() - 0.5) * shake, f1 = (v) => v.toFixed(1);
   const sx = c.sx ?? 1, cx = c.cx ?? 0;   // sx under 1 narrows the whole drawing towards the upright line through cx: the hand turning round, seen from the side
   const tf = (x, y) => { const X = ox + x * ca + mr * y * sa; return [sx === 1 ? X : cx + (X - cx) * sx, oy + x * sa - mr * y * ca]; };
@@ -93,30 +104,30 @@ function paint(c, wig, shake, strain) {
   const arm = [A, [ex, ey], Wp], noArm = c.arm === false, armD = noArm ? limb([tf(-17, 1), tf(8, 0)], [18, 22]) : limb(arm, [44, 30, 21]);
   if (!noArm) c.arm2 = arm;
   if (c.stump && (c.st === 'stump' || c.st === 'sew')) {   // the hand is gone: the arm ends in a raw ring (and while the old one is put back on)
-    c.flesh.setAttribute('d', armD); for (const key of ['thumb', 'talonT', 'talon', 'crease', 'eye', 'pupil']) c[key].setAttribute('d', '');
-    c.vein.setAttribute('d', `M${f1(ox - 8)} ${f1(oy)}a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M${f1(ox - 3)} ${f1(oy)}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0`); return;
+    put(c.flesh, 'd', armD); for (const key of ['thumb', 'talonT', 'talon', 'crease', 'eye', 'pupil']) put(c[key], 'd', '');
+    put(c.vein, 'd', `M${f1(ox - 8)} ${f1(oy)}a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M${f1(ox - 3)} ${f1(oy)}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0`); return;
   }
   let palm = PALM.map(([x, y]) => tf(x, y)), ar = 0; palm.forEach((q, i) => { const r = palm[(i + 1) % palm.length]; ar += q[0] * r[1] - r[0] * q[1]; }); if (ar > 0) palm.reverse();   // same winding as the limbs, or the overlaps would cut holes
   const mid = (q, r) => [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2], m0 = mid(palm[palm.length - 1], palm[0]);
   let pd = `M${f1(m0[0])} ${f1(m0[1])}`; palm.forEach((q, i) => { const m = mid(q, palm[(i + 1) % palm.length]); pd += `Q${f1(q[0])} ${f1(q[1])} ${f1(m[0])} ${f1(m[1])}`; }); pd += 'Z';
-  c.flesh.setAttribute('d', armD + pd + fs.map((f) => f.d).join(''));
-  c.thumb.setAttribute('d', th.d); c.talonT.setAttribute('d', th.talon);
-  c.talon.setAttribute('d', fs.map((f) => f.talon).join('')); c.crease.setAttribute('d', fs.map((f) => f.crease).join(''));
+  put(c.flesh, 'd', armD + pd + fs.map((f) => f.d).join(''));
+  put(c.thumb, 'd', th.d); put(c.talonT, 'd', th.talon);
+  put(c.talon, 'd', fs.map((f) => f.talon).join('')); put(c.crease, 'd', fs.map((f) => f.crease).join(''));
   const line = (pts) => 'M' + pts.map((q) => `${f1(q[0])} ${f1(q[1])}`).join('L');
-  c.vein.setAttribute('d', fs.map((f, i) => line([tf(FING[i].b[0] - 30, FING[i].b[1] * 0.45), ...f.pts.slice(0, 3)])).join('') + (noArm ? '' : line([tf(18, 6), Wp, [ex + 3, ey + 4], [A[0], A[1] + 6]]) + line([tf(-2, -6), [ex - 2, ey - 6]])));
+  put(c.vein, 'd', fs.map((f, i) => line([tf(FING[i].b[0] - 30, FING[i].b[1] * 0.45), ...f.pts.slice(0, 3)])).join('') + (noArm ? '' : line([tf(18, 6), Wp, [ex + 3, ey + 4], [A[0], A[1] + 6]]) + line([tf(-2, -6), [ex - 2, ey - 6]])));
   // one eye on the back of the hand
   const E = EYE, hh = 8.5 * Math.max(0.08, p.eye), happy = p.happy > 0.5, q = (x, y) => { const v = tf(E[0] + x, E[1] + y); return `${f1(v[0])} ${f1(v[1])}`; };
   if (p.dead > 0.5) {   // playing dead: two crossed strokes for an eye
-    c.eye.setAttribute('class', 'eye happy'); c.eye.setAttribute('d', `M${q(-9, -7)}L${q(9, 7)}M${q(-9, 7)}L${q(9, -7)}`); c.pupil.setAttribute('d', ''); return;
+    put(c.eye, 'class', 'eye happy'); put(c.eye, 'd', `M${q(-9, -7)}L${q(9, 7)}M${q(-9, 7)}L${q(9, -7)}`); put(c.pupil, 'd', ''); return;
   }
-  c.eye.setAttribute('class', happy ? 'eye happy' : 'eye');
-  c.eye.setAttribute('d', happy ? `M${q(-12, 4)}Q${q(0, -13)} ${q(12, 4)}` : `M${q(-14, 0)}Q${q(0, -2 * hh)} ${q(14, 0)}Q${q(0, 2 * hh)} ${q(-14, 0)}Z`);
+  put(c.eye, 'class', happy ? 'eye happy' : 'eye');
+  put(c.eye, 'd', happy ? `M${q(-12, 4)}Q${q(0, -13)} ${q(12, 4)}` : `M${q(-14, 0)}Q${q(0, -2 * hh)} ${q(14, 0)}Q${q(0, 2 * hh)} ${q(-14, 0)}Z`);
   const pw = 2.2 + 2.6 * p.pupil; let ph = hh * 0.82, lx = 0, ly = 0;
   if (c.lookAt) {   // it watches a point (viewport px): the pupil slides towards it, a little smaller so it stays in the eye
     const e = tf(E[0] + 3, E[1]), dx = c.lookAt[0] - e[0], dy = c.lookAt[1] - e[1], ux = dx * ca + dy * sa, uy = mr * (dx * sa - dy * ca), l = Math.hypot(ux, uy) || 1, k = c.lookPx || 5;
     ph *= 0.7; lx = ux / l * k; ly = uy / l * Math.min(k, hh * 0.3);
   }
-  c.pupil.setAttribute('d', happy ? '' : `M${q(3 + lx, ly - ph)}Q${q(3 + lx + pw, ly)} ${q(3 + lx, ly + ph)}Q${q(3 + lx - pw, ly)} ${q(3 + lx, ly - ph)}Z`);
+  put(c.pupil, 'd', happy ? '' : `M${q(3 + lx, ly - ph)}Q${q(3 + lx + pw, ly)} ${q(3 + lx, ly + ph)}Q${q(3 + lx - pw, ly)} ${q(3 + lx, ly - ph)}Z`);
 }
 
 export function install(app) {}

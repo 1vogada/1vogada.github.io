@@ -24,7 +24,7 @@ import { line } from '../core/lines.js';
 import { defineSpeaker, sayAt } from '../core/speech.js';
 import { hook } from '../core/debug.js';
 import { isCrazy } from '../world/world.js';
-import { overlay as fogOverlay, cover, bladeInHand } from './fog.js';
+import { overlay as fogOverlay, wake as wakeFog, cover, bladeInHand } from './fog.js';
 import { overlay as kiriOverlay, floodState as flooded } from './kiri.js';
 
 const G = TUNE.ghost, TAU = Math.PI * 2;
@@ -58,6 +58,7 @@ export function rise() {
   const b = heroBox();
   g = { st: 'fog', x: b.l + b.w / 2, y: b.t + b.h / 2, vx: 0, vy: 0, a: 0, life: 0, t: 0, hits: 0, dip: 0, tap: 0, card: null, tapped: new Set(), taps: G.TAPS,
     attend: null, seen: false, roamed: false, callAt: 0 };
+  wakeFog();   // whole, undisturbed fog draws no frames for it to move in
   bus.emit('ghost.risen', { x: g.x, y: g.y });
 }
 
@@ -263,8 +264,9 @@ export function install(app) {
   document.body.appendChild(layer);
   defineSpeaker('ghost', { prefix: 'ghost.', tilt: false, layer: () => layer });
   defineSpeaker('ghostCard', { prefix: 'card.', tilt: false, layer: () => layer });
-  fogOverlay(onFog);
-  kiriOverlay(onKiri);
+  const here = () => !!g;
+  fogOverlay(onFog, here);
+  kiriOverlay(onKiri, here);
   document.addEventListener('pointermove', moved, { passive: true });
   hook('__ghost', { rise, attend, bowBack, get, laid: isLaid });
 }

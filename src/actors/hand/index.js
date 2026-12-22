@@ -37,6 +37,7 @@
 import { TUNE, TIMING } from '../../core/tune.js';
 import { bus } from '../../core/bus.js';
 import { clock, now } from '../../core/clock.js';
+import { viewX, viewY, viewW, viewH } from '../../core/view.js';
 import { defineSpeaker, say as speechSay, expire, place, flushLater, addFirst, hush } from '../../core/speech.js';
 import { list, line } from '../../core/lines.js';
 import { machine } from '../../core/machine.js';
@@ -70,7 +71,7 @@ export function easeArm(c, dt, T, aim, pose, rate, aRate, pRate) {
 /** where the arm's bubble goes (TUNE.speech.ARM): above and left of the hand (Hv: the grip in viewport px), kept on screen */
 export function placeBubble(c, vw, Hv) {
   const A = TUNE.speech.ARM;
-  place(c, Math.min(c.x, Hv[0], vw - A.maxX) + A.dx + scrollX, Math.max(A.minY, Math.min(c.y, Hv[1]) + A.dy) + scrollY, c.x + scrollX);
+  place(c, Math.min(c.x, Hv[0], vw - A.maxX) + A.dx + viewX(), Math.max(A.minY, Math.min(c.y, Hv[1]) + A.dy) + viewY(), c.x + viewX());
 }
 
 let claw = null, m = null;
@@ -87,9 +88,9 @@ function rawSet(st) { if (!m || st === m.state) return; const t = m.t; m.set(st)
 
 // legacy clawInit()
 function clawInit() {
-  const vw = html().clientWidth;
+  const vw = viewW();
   let target = null, release = null;
-  const c = { until: 0, cool: 0, x: vw + H_.OFF_X, y: innerHeight * 0.55, ly: innerHeight * 0.55, hy: 0, a: Math.PI, sh: innerHeight * 0.55 + 70, pose: { ...POSES.lurk },
+  const c = { until: 0, cool: 0, x: vw + H_.OFF_X, y: viewH() * 0.55, ly: viewH() * 0.55, hy: 0, a: Math.PI, sh: viewH() * 0.55 + 70, pose: { ...POSES.lurk },
     joint: null, snap: null, pre: null, gh: null, g: null, far: false, say: null, said: 0, strands: [], ...handParts() };
   Object.defineProperties(c, {
     st: { get: () => m.state, set: rawSet, enumerable: true },
@@ -143,7 +144,7 @@ export function oldStole(o) { if (claw && !isCrazy()) stole(o, now()); }
  */
 export function shown() {
   const c = claw; if (!c || c.stump || isCrazy() || m.is('off', 'book', 'stump', 'devour', 'prod', 'paper', 'sew', 'cheese', 'wrest', 'peer', 'pulled')) return null;
-  if (c.x > html().clientWidth + H_.SHOWN_PX) return null;
+  if (c.x > viewW() + H_.SHOWN_PX) return null;
   return { pose: c.pose, x: c.x, y: c.y, look: circling() };
 }
 
@@ -206,7 +207,7 @@ export const unseen = () => blind() && !(claw.seen && now() - claw.seen < TUNE.b
 // how thick the flood is round its hand: the thinnest of its grip and its wrist (kept on screen), or 0 with no flood
 function fogRound(c, vw) {
   if (!sensed.flooded || !sensed.fogAt || !sensed.flooded()) return 0;
-  const g = gripPt(), on = ([x, y]) => [Math.max(0, Math.min(vw - TUNE.blindFog.EYE_IN, x)), Math.max(0, Math.min(innerHeight - 1, y))];
+  const g = gripPt(), on = ([x, y]) => [Math.max(0, Math.min(vw - TUNE.blindFog.EYE_IN, x)), Math.max(0, Math.min(viewH() - 1, y))];
   return Math.min(sensed.fogAt(...on(g)), sensed.fogAt(...on([c.x, c.y])));
 }
 function sight(c, vw) {
@@ -258,7 +259,7 @@ export const busy = () => {
 function tick(dt) {
   if (!claw) { if (!world.ripped.size || isCrazy()) return; clawInit(); }
   const c = claw; if (isCrazy() || m.def.borrowed) { if (!m.def.borrowed) bobTick(c, dt); return; }   // crazy mode: it only bobs along to the old hands' dance (./bob.js)
-  const vw = html().clientWidth, vh = innerHeight, t = now(); m.age(dt);
+  const vw = viewW(), vh = viewH(), t = now(); m.age(dt);
   if (c.o && !world.bodies.has(c.o)) { c.o = null; c.joint = null; c.snap = null; if (!m.def.calm) { set('sulk'); speak('sulk'); } }   // someone cut or smashed what it was holding
   if (world.grab !== c.g) { c.g = world.grab; c.far = false; }
   const grab = world.grab, P = grab ? [grab.cx, grab.cy] : null, held = grab && !grab.o.root && edible(grab.o) ? grab.o : null, o = c.o;
@@ -271,7 +272,7 @@ function tick(dt) {
   if (!c.o && m.def.catches && !c.blind) {   // a card thrown its way (or the toast that fell off the screen, page/bread.js, or the kept coin, page/coinbody.js): it goes for the catch
     for (const q of world.bodies) {
       if (!(edible(q) || q.kind === 'toast' || q.kind === 'coin') || q.root || q.tug || (world.grab && world.grab.o === q)) continue;
-      const v = q.body.getLinearVelocity(), w = q.body.getWorldCenter(), sx = w.x * S - scrollX, sy = w.y * S - scrollY;
+      const v = q.body.getLinearVelocity(), w = q.body.getWorldCenter(), sx = w.x * S - viewX(), sy = w.y * S - viewY();
       if (v.x > 5 && Math.hypot(v.x, v.y) > 8 && sx > Z.grab && sx < vw + 40 && sy > 20 && sy < vh - 20) { c.o = q; set('catch'); break; }
     }
   }
@@ -288,7 +289,7 @@ function tick(dt) {
   }
   const { T, rate, aim, pose } = x;
   easeArm(c, dt, T, aim, pose, rate, rate > 20 ? 30 : 9, m.def.poseRate || 12);
-  const Hv = gripPt(), H = [Hv[0] + scrollX, Hv[1] + scrollY];
+  const Hv = gripPt(), H = [Hv[0] + viewX(), Hv[1] + viewY()];
   if (!(m.def.hold && m.def.hold(c, m, x, H)) && c.joint) c.joint.setTarget({ x: H[0] / S, y: H[1] / S });
   for (let i = c.strands.length - 1; i >= 0; i--) {
     const s = c.strands[i]; s.t += dt;
@@ -308,7 +309,7 @@ function tick(dt) {
     const a = kt.tipWas || kt.tips, b = kt.tips, n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / H_.SEVER_STEP));
     const near = (q, u, v) => { const ex = v[0] - u[0], ey = v[1] - u[1], f = clamp01(((q[0] - u[0]) * ex + (q[1] - u[1]) * ey) / (ex * ex + ey * ey || 1)); return Math.hypot(q[0] - u[0] - ex * f, q[1] - u[1] - ey * f); };
     for (let i = 0; i <= n; i++) {
-      const q = [a[0] + (b[0] - a[0]) * i / n - scrollX, a[1] + (b[1] - a[1]) * i / n - scrollY];
+      const q = [a[0] + (b[0] - a[0]) * i / n - viewX(), a[1] + (b[1] - a[1]) * i / n - viewY()];
       if (q[0] < vw - 6 && (near(q, c.arm2[1], c.arm2[2]) < H_.SEVER_PX[0] || near(q, c.arm2[0], c.arm2[1]) < H_.SEVER_PX[1])) { sever(q, kt.tipDt > 0 ? [(b[0] - a[0]) / kt.tipDt, (b[1] - a[1]) / kt.tipDt] : [0, 0]); break; }
     }
   }
@@ -333,7 +334,7 @@ export function letGo() {
   if (o && world.bodies.has(o)) {
     const grab = world.grab, mineToo = grab && grab.o === o;
     if (o.tug && o.tug.crush) { o.tug = null; ownClip(o); o.el.style.filter = ''; crushed = o; }   // legacy say(o, 'stab', true): see sever()
-    else if (o.tug) { const H = gripPt(), Hp = [H[0] + scrollX, H[1] + scrollY], g = o.tug; untug(o, mineToo ? [grab.cx + scrollX, grab.cy + scrollY] : [Hp[0] - Math.cos(g.psi) * g.d0, Hp[1] - Math.sin(g.psi) * g.d0], Hp); }
+    else if (o.tug) { const H = gripPt(), Hp = [H[0] + viewX(), H[1] + viewY()], g = o.tug; untug(o, mineToo ? [grab.cx + viewX(), grab.cy + viewY()] : [Hp[0] - Math.cos(g.psi) * g.d0, Hp[1] - Math.sin(g.psi) * g.d0], Hp); }
     o.el.style.pointerEvents = ''; o.body.getFixtureList().setFilterData(HIT_ALL);
     o.body.setGravityScale(mineToo ? 1 : TUNE.physics.FALL); o.body.setAngularDamping(mineToo ? TUNE.physics.HELD_SPIN : TUNE.physics.SPIN); o.body.setAwake(true);
   }
@@ -349,8 +350,8 @@ export function sever(q, v) {
   const c = claw;
   const crushed = letGo();
   const ca = Math.cos(c.a), sa = Math.sin(c.a);
-  bus.emit('hand.severed', { x: c.x + 35 * ca + scrollX, y: c.y + 35 * sa + scrollY, a: c.a, pose: c.pose, v, at: q, crushed });
-  gore(q[0] + scrollX, q[1] + scrollY, -1, 0, 34, 1); gore(q[0] + scrollX, q[1] + scrollY, 1, 0, 22, 0.8); gore(q[0] + scrollX, q[1] + scrollY, 0, -1, 14, 0.7);
+  bus.emit('hand.severed', { x: c.x + 35 * ca + viewX(), y: c.y + 35 * sa + viewY(), a: c.a, pose: c.pose, v, at: q, crushed });
+  gore(q[0] + viewX(), q[1] + viewY(), -1, 0, 34, 1); gore(q[0] + viewX(), q[1] + viewY(), 1, 0, 22, 0.8); gore(q[0] + viewX(), q[1] + viewY(), 0, -1, 14, 0.7);
   c.stump = true; c.react = null; c.later = null; c.said = 0; set('stump'); speak('severed', true);
   shake();
   if (!c.cutOnce) { c.cutOnce = true; bus.emit('ui.toast', { msg: line('toast.severed') }); }
@@ -362,7 +363,7 @@ export function reset() {
   const c = claw; if (!c) return;
   for (const s of c.strands.splice(0)) s.el.remove();
   hush(c);
-  c.o = null; c.joint = null; c.snap = null; rawSet('off'); c.stump = false; c.cool = 0; c.x = html().clientWidth + H_.OFF_X; c.pose = { ...POSES.lurk }; draw(0, 0, 0);
+  c.o = null; c.joint = null; c.snap = null; rawSet('off'); c.stump = false; c.cool = 0; c.x = viewW() + H_.OFF_X; c.pose = { ...POSES.lurk }; draw(0, 0, 0);
 }
 
 // Surprise me calls it in for a scene: come() brings its grip to a point (viewport px), to() moves or re-poses it, say() and leave()

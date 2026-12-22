@@ -16,7 +16,7 @@ Read this before porting anything from `scripts/legacy.js` into `src/`.
   `<script type="module">import "/src/main.js"</script>` (URL has `?next` or `&next`; `window.__next` says which). It uses
   `document.write`, so legacy.js still runs synchronously at exactly the spot where the inline script ran, before `DOMContentLoaded`,
   and phrasebook.js is still a parser-inserted `defer` script.
-- The import map between the `importmap:start` / `importmap:end` markers in the `<head>` is generated: `npm run stamp` after any change
+- (Until Dec 2026; now `npm run stamp` packs `src/` into `dist/app.js`, see docs/README.md.) The import map between the `importmap:start` / `importmap:end` markers in the `<head>` is generated: `npm run stamp` after any change
   under `src/`, `npm run stamp:check` in CI. Every module URL gets one `?v=N`, because GitHub Pages caches each file for 10 minutes on its
   own and a new module next to an old one breaks the page. Import modules by root-absolute or relative URL; both resolve through the map.
 - `npm test` runs the browser scenarios on the modules and compares each recorded trace (bubbles + actor states) strictly with

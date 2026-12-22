@@ -1,7 +1,7 @@
 {
   "name": "kiripad-dev",
   "private": true,
-  "description": "kiripad.dev: the static site and its browser test suite (no build step; the site itself needs none of this)",
+  "description": "kiripad.dev: the static site and its browser test suite (npm run stamp packs src/ into dist/app.js, which is committed; the site itself needs none of this)",
   "scripts": {
     "test": "node --test --test-concurrency=1 --test-reporter=spec \"tests/scenarios/*.test.js\"",
     "test:legacy": "LEGACY=1 node --test --test-concurrency=1 --test-reporter=spec \"tests/scenarios/*.test.js\"",
@@ -14,6 +14,7 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "playwright": "1.63.0"
   }
 }

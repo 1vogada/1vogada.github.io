@@ -18,6 +18,7 @@ async function find(r, app) {
   await r.glide(cx - 10, y - 30, 14);
   for (let i = 0; i < 6 && !app.katana.isFound(); i++) await r.line(r.x, r.y, i % 2 ? cx - 10 : cx + 95, y - 30 + i * 9, 8, 20);
   must(app.katana.isFound(), 'the katana was uncovered');
+  await r.wait(650);   // it slides up out of the ground (.katana-in, .55 s): the grip is only where grip() sees it once it stands
 }
 /** the visible grip of the planted katana, viewport px */
 const grip = () => { const b = box('.katana-in'); return [b.left + 20, b.top + 40]; };

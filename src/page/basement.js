@@ -33,6 +33,7 @@ function stuff(o) {
   const el = o.el.cloneNode(true);
   el.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
   const c1 = o.el.style.getPropertyValue('--c1'), clip = o.el.style.clipPath;
+  el.querySelectorAll('.band').forEach((b) => b.style.removeProperty('--bx'));   // page/tilt.js: the embroidery rolled with the card
   el.removeAttribute('style'); el.className = 'card';
   keep({ kind: o.kind, w: o.w, h: o.h, c1, clip, html: el.outerHTML });
 }

@@ -46,6 +46,15 @@ import, an import that leaves `src/`, or a layer violation. Comments are ignored
 **Do:** timers from `core/clock.js` (`frames(fn)` for an animation loop, `nextFrame(fn)` for one frame); test hooks with
 `hook('__name', value)`.
 
+## 3b. Write, then measure: a layout per question
+
+`scrollX`, `scrollY`, `innerHeight`, `clientWidth`, `offsetWidth` and `getBoundingClientRect()` make the browser finish the styles and the
+layout first when anything was written since. A custom property set on a card is inherited by everything on it, so the browser
+works all of that out again. **Do:** in a frame use `core/view.js` (one read per frame; call `refresh()` if you scroll the page inside
+one); set a property on the element that uses it (`page/tilt.js` puts `--bx` of a loose card on its `.band`); do not write a value that
+did not change (`put` in `actors/hand/draw.js`). An old hand out of the viewport is not drawn at all (`h.offscreen`), but still makes its
+two random draws.
+
 ## 4. Actors never import each other
 
 Lint fails on it. The same holds for `scenes/` vs `phrasebook/`, and nothing below layer 4.5 imports a scene or the phrasebook.
@@ -103,7 +112,8 @@ English-only by hand (footer "More languages" / "English only"), or in a scenari
 ## 10. The cache and the stamp
 
 GitHub Pages caches each file for 10 minutes on its own. **Do:** `npm run stamp` after any change under `src/` (CI's
-`npm run stamp:check` fails otherwise); bump the `?v=` of a changed stylesheet in `index.html` by hand; bump `VER` in
+`npm run stamp:check` fails otherwise): the page and the tests run `dist/app.js`, so an edit in `src/` does nothing until then (or open
+the page with `?src`). In that one file `import.meta.url` is not the module's own: give assets absolute paths (`/styles/...`). Also bump the `?v=` of a changed stylesheet in `index.html` by hand; bump `VER` in
 `src/phrasebook/menu.js` when `styles/phrasebook.css` changes.
 
 ## 11. Order of install and of listeners
@@ -180,7 +190,6 @@ Kept on purpose so old and new behave the same. Fix one only as a deliberate beh
 | the coin's finger snap reads `H.get().tip2`, which is never set: always the fallback point | `scenes/coin.js` |
 | a scene sleep started after `kill()` is not rejected at once: its timer runs out first; a killed scene stays `current()` until its own `finally` runs | `scenes/scene.js` |
 | the cards' panic timers (`crowd`, `notme`) are never reset (legacy kept them on the claw) | `actors/cards.js` |
-| a double fog loop after `setRunning(false)` + `setRunning(true)` in one frame; a second flood frame chain when flooding while lifting | `page/fog.js`, `page/kiri.js` |
 | the gloss table had `もういい!` twice (the last wins); 18 Bulgarian / Japanese lines have no gloss | `src/lines/*.js` |
 | `site.json` and `projects.json` both call `render()`; the last to arrive wins. Welcome back runs 900 ms after `projects.json`, so its timing hangs on the network | `page/directory.js`, `reactions.js` |
 | last-delve dates use the visitor's locale and time zone | `page/directory.js` |
