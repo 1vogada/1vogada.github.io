@@ -7,7 +7,7 @@
 // setStepping(fps) (the 1926 egg, chain silent-film): every hand is redrawn on the page only fps times a second, all else unchanged.
 
 import { now } from '../../core/clock.js';
-import { viewW } from '../../core/view.js';
+import { viewW, viewH } from '../../core/view.js';
 import { FING, THUMB, BEND, ARCH, PALM, EYE } from './poses.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -27,13 +27,14 @@ export function handParts(extra) {
 // and pose.legs stands it on its first two fingers, stepping with c.gait
 /** legacy handDraw(c, wig, shake, strain); sets c.tip, c.arm2 */
 export function handDraw(c, wig, shake, strain) {
-  if ((step && held(c)) || (c.offscreen && c.gone)) { const s = Object.create(c); for (const k of PARTS) s[k] = SINK; paint(s, wig, shake, strain); c.tip = s.tip; if (Object.hasOwn(s, 'arm2')) c.arm2 = s.arm2; return; }
-  c.gone = !!c.offscreen; paint(c, wig, shake, strain);
+  const away = c.offscreen ? viewW() + 'x' + viewH() : '';
+  if ((step && held(c)) || (away && c.gone === away)) { const s = Object.create(c); for (const k of PARTS) s[k] = SINK; paint(s, wig, shake, strain); c.tip = s.tip; if (Object.hasOwn(s, 'arm2')) c.arm2 = s.arm2; return; }
+  c.gone = away; paint(c, wig, shake, strain);
 }
 
 // c.offscreen (actors/severed/index.js sets it): an old hand walking about on a part of the page you scrolled away from. It goes on,
 // but nobody sees the drawing: the first one out there is still put on the page (c.gone: what stands there is out of sight too), the
-// next ones not until it is back
+// next ones not until it is back, or the window changes size (what stood out of sight may be in a taller window)
 
 // silent film (the 1926 egg; src/reactions.js on 'page.film'): every hand's drawing is put on the page only `fps` times a second of
 // game time, so it moves in jerky, hand-cranked steps. Everything is still computed every call (the same two random draws, the same
@@ -46,6 +47,7 @@ function held(c) { const t = now(); if (c.stepAt != null && t >= c.stepAt && t -
 
 // an attribute goes to the page only when it changed: a hand lying asleep or an arm waiting past the edge is drawn the same every
 // frame, and a path set again to the same value is parsed, laid out and painted again all the same
+// (el._put: what was set last. Code that sets these attributes itself clears it: phrasebook/figures.js)
 function put(el, name, v) { const was = el._put || (el._put = {}); if (was[name] === v) return; was[name] = v; el.setAttribute(name, v); }
 
 function paint(c, wig, shake, strain) {
