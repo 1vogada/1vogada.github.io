@@ -4,6 +4,7 @@
 
 import { TUNE } from '../core/tune.js';
 import { now } from '../core/clock.js';
+import { viewX, viewY } from '../core/view.js';
 import { clamp01 } from './math.js';
 
 const S = TUNE.physics.S, D = TUNE.drag;
@@ -78,7 +79,7 @@ export function rootStretch(o, grab, k) {
     lift(true);
   }
   const ax = bx + g.gp[0] * ca - g.gp[1] * sa, ay = by + g.gp[0] * sa + g.gp[1] * ca, hx = bx + g.gh[0] * ca - g.gh[1] * sa, hy = by + g.gh[0] * sa + g.gh[1] * ca;
-  const px = ax + f * (grab.cx + scrollX - ax), py = ay + f * (grab.cy + scrollY - ay), dx = hx - px, dy = hy - py, d = Math.hypot(dx, dy) || 1, psi = Math.atan2(dy, dx);
+  const px = ax + f * (grab.cx + viewX() - ax), py = ay + f * (grab.cy + viewY() - ay), dx = hx - px, dy = hy - py, d = Math.hypot(dx, dy) || 1, psi = Math.atan2(dy, dx);
   const s = Math.max(1, d / g.dn), tt = Math.pow(s, -0.3), cf = Math.cos(g.phi), sf = Math.sin(g.phi), cp = Math.cos(psi), sp = Math.sin(psi);
   const a = (g.gp[0] * cf + g.gp[1] * sf) * s, c = (-g.gp[0] * sf + g.gp[1] * cf) * tt;
   stretchLook(o, g, px - (a * cp - c * sp), py - (a * sp + c * cp), psi, s, tt, o.pain || 0);

@@ -52,9 +52,16 @@ GONE                       // what a scope's pending sleep() rejects with on end
 onStep(fn, phase) / onTick(fn, phase) / onDraw(fn, phase) -> off
 hasWork(fn) / keepAwake(fn) -> off
 wake(); running()          // legacy run(); loopOn
+frameNo()                  // a new number for every frame while one runs, 0 outside of one
 frames(fn) -> cancel; nextFrame(fn) -> cancel      // independent rAF loops (fn(t) returning false stops)
 visibility(hidden)         // the visibilitychange handler (wired by install; tests call it)
 createClock(env)           // an independent clock with a fake env (tests)
+```
+
+### view.js
+```js
+viewX(); viewY(); viewW(); viewH()   // scrollX, scrollY, clientWidth, innerHeight: read once per frame; live outside of one
+refresh()                            // read them again (the page was scrolled inside a frame)
 ```
 
 ### bus.js / events.js
@@ -120,7 +127,7 @@ claim(body, owner, why) -> release; holder(body); holders(body); isFree(body); h
    whole Surprise me scene, the greeting, trails, the severed hand's `sevRest` safety timer, the button bubbles). Moving
    those onto the paused clock would change what happens while the tab is hidden, so `clock.real.*` and
    `scope(name, { wall: true })` keep them on wall time. Scenes use wall scopes.
-4. **`frames()` / `nextFrame()` / `wall()`** for the independent rAF loops (fog, flood, band roll, raid, coin) and the coin's
+4. **`frames()` / `nextFrame()` / `wall()`** for the independent rAF loops (fog, flood, raid, coin; the band roll runs on the frame loop now) and the coin's
    `performance.now()`; lint also bans `requestAnimationFrame`/`clearTimeout` outside core. Each `frames()` loop requests its
    own rAF, so the relative order of loops (and of their random draws) is the legacy order.
 5. **The phrasebook raid keeps its own clock** (`r.now`: frame ms added only while visible, clamped to 250). Its speakers
@@ -160,7 +167,7 @@ Legacy script order, because it fixes the order of same-type DOM listeners on th
 1. core: tune, events, bus, clock (visibilitychange listener), lines, speech (draw phase `bubbles`), machine, claims, debug
    (strict bus, `window.__kiri`, `__timing`, `__pick`, `__lines`; later hooks publish at once)
 2. lines/*: cards, katana, hand, severed, shelf, phrasebook (they call `defineLines` when imported)
-3. page above the physics: toast, directory (fetches), reader (hashchange, Escape), search, tilt (band roll loop)
+3. page above the physics: toast, directory (fetches), reader (hashchange, Escape), search, tilt (band roll)
 4. legacy `cardPhysics()`: world, loop, drag (grid pointerdown, pointermove, pointerup/cancel, touchmove, click capture,
    dragstart, document pointerdown), shatter, cut, fx, cards, katana (DOM, hero pointermove, dblclick, Escape keydown),
    hand (poses, draw, zones, tug, 18 behaviours, index), severed (gait, 7 behaviours, index), shelf
