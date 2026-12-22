@@ -33,6 +33,8 @@ import { danceTick, groove, grooving } from './dance.js';
 
 const S = TUNE.physics.S, P = TUNE.physics, SV = TUNE.severed, B = SV.BODY;
 
+const FAR_PX = 400;             // out of the viewport by more than a hand reaches from its wrist: it need not be drawn (hand/draw.js)
+
 let app = null;
 const brains = new WeakMap();   // body record -> its machine
 let frameT = 0;                 // legacy sevTick's `t = now()`, read once per frame and handed to every behaviour's tick
@@ -326,6 +328,7 @@ export function tick(dt) {
     turn(o, dt, b, p, ang);
     const ang2 = b.getAngle();
     h.a = ang2; h.x = p.x * S - viewX() - 35 * Math.cos(ang2); h.y = p.y * S - viewY() - 35 * Math.sin(ang2);
+    h.offscreen = h.y < -FAR_PX || h.y > viewH() + FAR_PX || h.x < -FAR_PX || h.x > viewW() + FAR_PX;
     app.handDraw.handDraw(h, a.wig || 0, 0, 0);
   }
 }

@@ -27,9 +27,13 @@ export function handParts(extra) {
 // and pose.legs stands it on its first two fingers, stepping with c.gait
 /** legacy handDraw(c, wig, shake, strain); sets c.tip, c.arm2 */
 export function handDraw(c, wig, shake, strain) {
-  if (step && held(c)) { const s = Object.create(c); for (const k of PARTS) s[k] = SINK; paint(s, wig, shake, strain); c.tip = s.tip; if (Object.hasOwn(s, 'arm2')) c.arm2 = s.arm2; return; }
-  paint(c, wig, shake, strain);
+  if ((step && held(c)) || (c.offscreen && c.gone)) { const s = Object.create(c); for (const k of PARTS) s[k] = SINK; paint(s, wig, shake, strain); c.tip = s.tip; if (Object.hasOwn(s, 'arm2')) c.arm2 = s.arm2; return; }
+  c.gone = !!c.offscreen; paint(c, wig, shake, strain);
 }
+
+// c.offscreen (actors/severed/index.js sets it): an old hand walking about on a part of the page you scrolled away from. It goes on,
+// but nobody sees the drawing: the first one out there is still put on the page (c.gone: what stands there is out of sight too), the
+// next ones not until it is back
 
 // silent film (the 1926 egg; src/reactions.js on 'page.film'): every hand's drawing is put on the page only `fps` times a second of
 // game time, so it moves in jerky, hand-cranked steps. Everything is still computed every call (the same two random draws, the same

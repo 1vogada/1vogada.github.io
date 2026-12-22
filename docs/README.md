@@ -17,7 +17,7 @@ A file imports only from a layer with a lower number, or from its own package. `
 
 | layer | folder | package | may import |
 |---|---|---|---|
-| 1 | `src/core/` | core: `clock bus events lines speech machine claims tune debug commands` | core only |
+| 1 | `src/core/` | core: `clock view bus events lines speech machine claims tune debug commands` | core only |
 | 2 | `src/world/` | world: `world loop drag shatter cut fx stretch bite math` | core |
 | 3 | `src/actors/` | one package per actor: `cards.js`, `katana.js`, `hand/`, `severed/`, `shelf.js` | core, world. **Never another actor** |
 | 4 | `src/page/`, `src/lines/` | two packages (not each other) | core, world, actors |
@@ -86,7 +86,7 @@ public API. Every module exports `install(app)`; `app` holds every module by its
 ```
 frame(t): tab hidden -> return (resumes when shown)    no hasWork() true -> stop
           ms = min(250, t - last); acc += ms / 1000
-  tick  input     world/loop autoscroll
+  tick  input     page/tilt: the embroidery rolls with each card (as the last frame drew it); world/loop autoscroll
   step  (while acc >= DT, DT = 1/240 s)
         pose      world/loop: px, py, pa of every body
         forces    world/loop: root springs (+ shake torque draws); severed/gait: legs, upright torque, walk force
@@ -106,11 +106,15 @@ frame(t): tab hidden -> return (resumes when shown)    no hasWork() true -> stop
   busy ? next frame : stop
 ```
 
+In anything that runs in a frame, ask `core/view.js` for the scroll offset and the viewport (`viewX()`, `viewY()`, `viewW()`,
+`viewH()`), not the browser: it reads them once per frame. `scrollX` or `clientWidth` asked after a style was written lays the page out
+again each time (pitfalls.md 3b). When everything has settled the loop stops and the page asks for no frames; keep it that way.
+
 | register with | signature | who uses it today |
 |---|---|---|
 | `clock.onStep(fn, phase)` | `fn()` per 1/240 s step | world/loop (pose, forces, joints, world, bodies), severed/gait (forces), world/shatter (impacts, blasts) |
-| `clock.onTick(fn, phase)` | `fn(dt, ms)` per frame | world/loop (input), world/fx (fx), world/cut (blade), hand (hand), severed (severed), page/bread and page/coinbody (late) |
-| `clock.onDraw(fn, phase)` | `fn(k)` per frame | world/loop (bodies), core/speech (bubbles) |
+| `clock.onTick(fn, phase)` | `fn(dt, ms)` per frame | page/tilt and world/loop (input), world/fx (fx), world/cut (blade), hand (hand), severed (severed), page/bread and page/coinbody (late) |
+| `clock.onDraw(fn, phase)` | `fn(k)` per frame | world/loop (bodies), core/speech (bubbles), page/tilt (bubbles: one more look after the last frame) |
 | `clock.hasWork(fn)` | may the loop start / run this frame | world/loop (bodies exist), world/fx (bits), hand, severed, shelf |
 | `clock.keepAwake(fn)` | ask for another frame | world/loop (grab, root, die, say, awake bodies), world/fx, hand, severed, shelf |
 | `clock.wake()` | start the loop if stopped and there is work | anything that just made work (a line said, a state set) |

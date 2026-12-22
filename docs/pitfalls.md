@@ -46,6 +46,15 @@ import, an import that leaves `src/`, or a layer violation. Comments are ignored
 **Do:** timers from `core/clock.js` (`frames(fn)` for an animation loop, `nextFrame(fn)` for one frame); test hooks with
 `hook('__name', value)`.
 
+## 3b. Write, then measure: a layout per question
+
+`scrollX`, `scrollY`, `innerHeight`, `clientWidth`, `offsetWidth` and `getBoundingClientRect()` make the browser finish the styles and the
+layout first when anything was written since. A custom property set on a card is inherited by everything on it, so the browser
+works all of that out again. **Do:** in a frame use `core/view.js` (one read per frame; call `refresh()` if you scroll the page inside
+one); set a property on the element that uses it (`page/tilt.js` puts `--bx` of a loose card on its `.band`); do not write a value that
+did not change (`put` in `actors/hand/draw.js`). An old hand out of the viewport is not drawn at all (`h.offscreen`), but still makes its
+two random draws.
+
 ## 4. Actors never import each other
 
 Lint fails on it. The same holds for `scenes/` vs `phrasebook/`, and nothing below layer 4.5 imports a scene or the phrasebook.

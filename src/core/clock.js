@@ -189,7 +189,7 @@ export function createClock(envIn, { bus = defaultBus, DT = TUNE.physics.DT, MAX
   const running = () => loopOn;
 
   // ---------------- other animation-frame loops ----------------
-  /** an independent per-frame loop (fog, kiri flood, band roll, the phrasebook raid, the coin). fn(t) returning false stops it. @returns cancel */
+  /** an independent per-frame loop (fog, kiri flood, the phrasebook raid, the coin). fn(t) returning false stops it. @returns cancel */
   function frames(fn) {
     let on = true;
     const tick = (t) => { if (!on) return; if (fn(t) === false) { on = false; return; } env().raf(tick); };

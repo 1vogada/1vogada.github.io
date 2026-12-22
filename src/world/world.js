@@ -139,7 +139,7 @@ export function cloneCard(card) {
   el.querySelectorAll('pattern[id]').forEach((pt) => { const old = pt.id; pt.id = old + uid; el.querySelectorAll('rect[fill]').forEach((x) => { if (x.getAttribute('fill') === `url(#${old})`) x.setAttribute('fill', `url(#${old + uid})`); }); });
   const c1 = card.style.getPropertyValue('--c1');
   el.removeAttribute('style'); el.style.setProperty('--c1', c1);
-  const band = el.querySelector('.band'); if (band) band.style.removeProperty('--bx');   // page/tilt.js rolls the copy's own
+  el.querySelectorAll('.band').forEach((b) => b.style.removeProperty('--bx'));   // page/tilt.js rolls the copy's own
   el.classList.remove('held', 'pulling', 'regrow', 'settled', 'grab-ready', 'grabbed'); el.classList.add('phys');
   return el;
 }
