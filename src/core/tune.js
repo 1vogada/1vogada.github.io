@@ -301,7 +301,8 @@ export const TUNE = {
   // ---- the hand in the phrasebook menu (its own little world in viewport px) ----
   raid: { S: 100, DT: 1 / 240, GRAV: 85, FALL: 0.25, SMASH: 13, GRIP: [98, 20], ARM_TICK_MS: 250, CARD_TTL_MS: 6000 },
   // ---- page ----
-  fog: { REGROW_S: 12, BLOBS: 14, WIPE_STEP: 10, WIPE_R: [46, 0.14], HINT_PX: 400, DPR_MAX: 1.5 },
+  // SOFT_PX: the soft blobs are painted at one pixel per so many css px, then scaled up. IDLE_MS: how often whole, undisturbed fog is drawn (it only drifts)
+  fog: { REGROW_S: 12, BLOBS: 14, WIPE_STEP: 10, WIPE_R: [46, 0.14], HINT_PX: 400, DPR_MAX: 1.5, SOFT_PX: 8, IDLE_MS: 200 },
   kiri: { FLOOD_IN_S: 2.4, FLOOD_HOLD_S: 14, FLOOD_OUT_S: 4, BLOBS: 16, EDGE: 180, MASK_SCALE: 0.5, MASK_MAX: 4096 },
   greeting: { TYPE_MS: 85, HOLD_MS: 2200, ERASE_MS: 40, PAUSE_MS: 260 },
   surprise: { STEPS: 14, STEP_MS: 40, STEP_GROW: 1.6, ASK_DELAY_MS: 700, WELCOME_MS: 900, PAGESHOW_MS: 600 },

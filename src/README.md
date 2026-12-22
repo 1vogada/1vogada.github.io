@@ -272,7 +272,7 @@ Inline script of `index.html` (master 41683e8) and `scripts/phrasebook.js`.
 | `scene`, `GONE`, `sleep` | `scenes/scene.js` (`core/clock.js` `GONE`, wall scope) |
 | `swatsLeft`, noBtn/goBtn click, `handScene` (`makeBtns`, `tap`, smash, `turn`, `fly`, `hover`, `poke`, `stopClock`, `clock`, `myPick`, `go`, result, Yes press) | `scenes/coin.js` |
 | `SENT`, `welcomeBack`, `pageshow` | `scenes/welcome-back.js` |
-| hero fog: `cv`, `ctx`, `mask`, `mctx`, `hint`, `W/H/dpr/last/running/wiped`, `REGROW_S`, `heroGrow`, `regrowMask`, `blobs`, `fogRGB`, `rgb`, `resize`, `wipe`, `frame`, `setRunning`, pointermove/pointerleave, ResizeObserver, IntersectionObserver, visibilitychange, `refog` | `page/fog.js` |
+| hero fog: `cv`, `ctx`, `mask`, `mctx`, `hint`, `W/H/dpr/last/running/wiped` (now `wipedPx`), `REGROW_S`, `heroGrow`, `regrowMask`, `blobs`, `fogRGB`, `rgb`, `resize`, `wipe`, `frame`, `setRunning`, pointermove/pointerleave, ResizeObserver, IntersectionObserver, visibilitychange, `refog` | `page/fog.js` |
 | kiri flood: `kv`, `kctx`, `km`, `kmctx`, `FLOOD_*`, `flood`, `kW/kH/kdpr/kS/kLast`, `kGrow`, `kBlobs`, `ease`, `pageH`, `kSize`, `kMaskSize`, `kWipe`, `kFrame`, `floodPage`, `liftFlood`, its pointermove/scroll/resize | `page/kiri.js` |
 | `themeBtn`, `darkNow`, `syncTheme`, theme click, prefers-color-scheme change | `page/theme.js` |
 | `typed`, keys keydown, hero click (secret tap) | `page/kiri.js` (the shelf through `actors/shelf.js`, the fog's alpha through `page/fog.js` `alphaAt`) |

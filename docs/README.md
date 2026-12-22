@@ -47,10 +47,10 @@ public API. Every module exports `install(app)`; `app` holds every module by its
 | toasts | `src/page/toast.js` (actors emit `ui.toast`) | `toast.*` in each `src/lines/*.js` | `styles/base.css` |
 | the knocked-off toast as a body (kind `toast`) you can throw to the hand | `src/page/bread.js` (from `toast.js`; caught in `hand/behaviours/catch.js`) | `bread.*` in `src/lines/page.js`, `hand.toast`, `hand.toastEat` | inline |
 | greeting typewriter | `src/page/greeting.js` | `greeting.hello` in `src/lines/page.js` | |
-| banner fog; kiri flood and typed secrets | `src/page/fog.js`; `src/page/kiri.js` | `toast.fog` | `styles/fog.css` |
+| banner fog; kiri flood and typed secrets | `src/page/fog.js` (draws only what changed: whole fog every `TUNE.fog.IDLE_MS`; anything new that shows in it must call `wake()`); `src/page/kiri.js` | `toast.fog` | `styles/fog.css` |
 | the katana slits the fog; slashing 棚 opens the shelf | `src/page/slash.js` (on `blade.moved`, in `reactions.js`); `slit` in `fog.js`, `kiri.js` | `katana.tana` | inline |
 | blind in the kiri flood: the hand gropes, a hole wiped by it and it sees you (blind-fog) | `src/actors/hand/behaviours/grope.js`; `sight()` / `blind()` / `unseen()` in `hand/index.js`; `flooded()` / `fogAt()` in `src/page/kiri.js`, injected via `hand.senses` in `reactions.js` | `hand.dark/grope/there/light` | |
-| a ghost in the fog: the eaten old hand lingers in the banner fog, roams the kiri flood tapping cards, is bowed to by old hands, laid to rest by wiping | `src/page/ghost.js` (drawn through `overlay` in `fog.js`, `kiri.js`); `severed.salute` | `ghost.*`, `card.ghost`, `sev.ghost`, `toast.ghost` | inline |
+| a ghost in the fog: the eaten old hand lingers in the banner fog, roams the kiri flood tapping cards, is bowed to by old hands, laid to rest by wiping | `src/page/ghost.js` (drawn through `overlay(fn, busy)` in `fog.js`, `kiri.js`; `wake()` in `fog.js` when it rises); `severed.salute` | `ghost.*`, `card.ghost`, `sev.ghost`, `toast.ghost` | inline |
 | a card yanked or tugged goes long and thin and cracks (the stretch look); bite marks as a clip-path | `src/world/stretch.js`; `src/world/bite.js` | | inline |
 | small shared maths (`clamp01`, `wrapA`) | `src/world/math.js` | | |
 | the ledge that keeps the toast or the kept coin on your screen | `src/page/ledge.js` (used by `bread.js`, `coinbody.js`) | | |

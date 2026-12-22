@@ -180,7 +180,6 @@ Kept on purpose so old and new behave the same. Fix one only as a deliberate beh
 | the coin's finger snap reads `H.get().tip2`, which is never set: always the fallback point | `scenes/coin.js` |
 | a scene sleep started after `kill()` is not rejected at once: its timer runs out first; a killed scene stays `current()` until its own `finally` runs | `scenes/scene.js` |
 | the cards' panic timers (`crowd`, `notme`) are never reset (legacy kept them on the claw) | `actors/cards.js` |
-| a double fog loop after `setRunning(false)` + `setRunning(true)` in one frame; a second flood frame chain when flooding while lifting | `page/fog.js`, `page/kiri.js` |
 | the gloss table had `もういい!` twice (the last wins); 18 Bulgarian / Japanese lines have no gloss | `src/lines/*.js` |
 | `site.json` and `projects.json` both call `render()`; the last to arrive wins. Welcome back runs 900 ms after `projects.json`, so its timing hangs on the network | `page/directory.js`, `reactions.js` |
 | last-delve dates use the visitor's locale and time zone | `page/directory.js` |
