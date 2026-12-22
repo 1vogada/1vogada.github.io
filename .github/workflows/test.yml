@@ -1,6 +1,6 @@
 name: Tests
 # The browser scenario suite (tests/scenarios) on every pull request: the page against the committed golden traces (also the old script behind ?legacy),
-# the moved legacy script against the inline script it came from, and the import map stamp.
+# the moved legacy script against the inline script it came from, and that dist/app.js is what src/ builds to.
 on:
   pull_request:
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
         run: npm run check:legacy
       - name: Layers (what may import what; no timers or window.__ outside core)
         run: node scripts/lint-layers.mjs
-      - name: Import map is current
+      - name: dist/app.js is current
         run: npm run stamp:check
       - name: Unit tests
         run: node --test tests/unit/*.test.js

@@ -138,9 +138,12 @@ export function render() {
   document.dispatchEvent(new Event('cards-rendered'));
 }
 
+// index.html's head asks for both files before this script has even arrived (window.early: file -> promise of a Response)
+const get = (file) => (window.early && window.early[file]) || fetch(file, { cache: 'no-store' });
+
 export function install(app) {
-  fetch('site.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => { if (d) { _site = d; render(); route(); } }).catch(() => {});
-  fetch('projects.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+  get('site.json').then((r) => r.ok ? r.json() : null).then((d) => { if (d) { _site = d; render(); route(); } }).catch(() => {});
+  get('projects.json').then((r) => r.json()).then((d) => {
     _data = d;
     const when = new Date(d.updated);
     document.getElementById('count').textContent = d.projects.length;

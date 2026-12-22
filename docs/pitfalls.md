@@ -112,7 +112,8 @@ English-only by hand (footer "More languages" / "English only"), or in a scenari
 ## 10. The cache and the stamp
 
 GitHub Pages caches each file for 10 minutes on its own. **Do:** `npm run stamp` after any change under `src/` (CI's
-`npm run stamp:check` fails otherwise); bump the `?v=` of a changed stylesheet in `index.html` by hand; bump `VER` in
+`npm run stamp:check` fails otherwise): the page and the tests run `dist/app.js`, so an edit in `src/` does nothing until then (or open
+the page with `?src`). In that one file `import.meta.url` is not the module's own: give assets absolute paths (`/styles/...`). Also bump the `?v=` of a changed stylesheet in `index.html` by hand; bump `VER` in
 `src/phrasebook/menu.js` when `styles/phrasebook.css` changes.
 
 ## 11. Order of install and of listeners

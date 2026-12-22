@@ -22,7 +22,6 @@ import { PARTS } from './acts/index.js';
 
 const VER = 1;
 const WORDS = ['maku', 'まく', '幕', 'сцена'];
-const here = import.meta.url;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let app = null, el = null, bar = null, scroller = null, opened = false, lastFocus = null, cur = null, last = null, queue = [], found = false;
@@ -31,7 +30,7 @@ const q = (s) => el.querySelector(s);
 
 function css() {
   if (document.getElementById('sc-css')) return;
-  const l = document.createElement('link'); l.id = 'sc-css'; l.rel = 'stylesheet'; l.href = new URL('../../styles/showcase.css?v=' + VER, here).href;
+  const l = document.createElement('link'); l.id = 'sc-css'; l.rel = 'stylesheet'; l.href = '/styles/showcase.css?v=' + VER;
   document.head.appendChild(l);
 }
 
