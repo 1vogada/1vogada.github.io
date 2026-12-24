@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T13:58:45.090Z",
+  "updated": "2026-12-24T22:58:45.962Z",
   "projects": [
     {
       "name": "airdrums",
@@ -84,6 +84,12 @@
       "url": "https://kiripad.dev/roomDesign/",
       "description": "",
       "code": null
+    },
+    {
+      "name": "vr-drawing-demo",
+      "url": "https://kiripad.dev/vr-drawing-demo/",
+      "description": "Draw in 3D with Quest controllers (WebXR)",
+      "code": "https://github.com/1vogada/vr-drawing-demo"
     }
   ]
 }
