@@ -1,11 +1,17 @@
 {
-  "updated": "2026-12-24T22:58:45.962Z",
+  "updated": "2026-12-26T05:57:22.802Z",
   "projects": [
     {
       "name": "airdrums",
       "url": "https://kiripad.dev/airdrums/",
       "description": "Play a song's real drum part along with Spotify on the Fresh 'n Rebel Air Drums",
       "code": "https://github.com/1vogada/airdrums"
+    },
+    {
+      "name": "anime-shooter-vr",
+      "url": "https://kiripad.dev/anime-shooter-vr/",
+      "description": "",
+      "code": "https://github.com/1vogada/anime-shooter-vr"
     },
     {
       "name": "apiTest",
